@@ -44,13 +44,23 @@ if __name__ == "__main__":
     text = "--text" in args
     if text:
         args.remove("--text")
+    rng = None
+    if "--rng" in args:                 # --rng K : random_below(n) returns K % n (a variant of the random clips)
+        i = args.index("--rng")
+        rng = int(args[i + 1])
+        del args[i:i + 2]
+    only = None
+    if "--only" in args:                # --only 48,49 : just those deffs
+        i = args.index("--only")
+        only = [int(x) for x in args[i + 1].split(",")]
+        del args[i:i + 2]
     first, last = (int(args[1]), int(args[2])) if len(args) >= 3 else (1, 145)
     with open(args[0], "w") as f:
         f.write("deff,tick,call,r0,caller,r1,r2,r3\n")
-        for d in range(first, last + 1):
+        for d in (only if only else range(first, last + 1)):
             m, log = machine(text)
             n0 = len(log)
-            r = R.run_deff(m, log, d, mx)
+            r = R.run_deff(m, log, d, mx, rng=rng)
             if not r:
                 continue
             t0 = None
