@@ -1,0 +1,14 @@
+# One player, score poked to 60,000,000 on ball 1: replay award at the end of the ball
+adj 38 0
+start 1
+wait 1.5
+hit 12
+wait 1
+hit 37
+wait 1
+mark poke: player 1 score = 60,000,000
+poke 21109e4 60000000 4
+wait 0.5
+mark drain
+drain
+wait 14

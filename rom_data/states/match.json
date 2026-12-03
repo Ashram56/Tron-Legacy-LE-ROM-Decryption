@@ -80,8 +80,8 @@
     "digit": 4
    },
    "address": "0x372c4",
-   "tag": "observed",
-   "evidence": "traces/match_win.txt; not replayable in the code harness: the fact is the harness' way to force the draw (pokeat at 0x1b6ac); replay_win uses the same pokeat on the code and wins, which confirms the address"
+   "tag": "replay",
+   "evidence": "traces/match_win.txt; replay match_win: pokeat 0x1b6ac writes the seed 0xa7bf957a at 0x372c4 just before random(10); the LCG gives next = 0x73333333, floor(next * 10 / 2^32) = 4, and the code awards the win (sound 0x43)"
   },
   {
    "id": "match_runs",
@@ -110,8 +110,8 @@
     }
    },
    "address": "0x1b660",
-   "tag": "observed",
-   "evidence": "traces/match_natural|match_win|match_forced_loss.jsonl; not replayable in the code harness: a summary of the three PinMAME runs, not a rule; replay match_natural / match_win / match_forced_loss are the code's runs"
+   "tag": "replay",
+   "evidence": "traces/match_natural|match_win|match_forced_loss.jsonl; replay: match_natural loses, match_forced_loss (adj 30 = 0) loses, match_win wins, each through the same deff 38 (0x1b800) (not replayed: the score 757,740 of the same play (not logged in the stored replay))"
   }
  ]
 }

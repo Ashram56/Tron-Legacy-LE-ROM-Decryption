@@ -18,21 +18,28 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ST = os.path.join(HERE, "..", "rom_data", "states")
 RP = os.path.join(ST, "replay")
-NOISE = {"FUN_0100f164", "leff_stop", "task_create", "tube_show_start", "tube_show_stop", "rules_refresh_request", "coil_pulse",
-         "score_add", "game_flag_clear"}
+NOISE = {"FUN_0100f164", "leff_stop", "tube_show_start", "tube_show_stop", "rules_refresh_request", "coil_pulse",
+         "game_flag_clear"}   # score_add is kept: the stage and replay checks read it
 KEEP_EVENTS = None          # every event is kept except the per-tick ones below
 TICK_EVENTS = {0x20, 0x21, 0x4a, 0x28, 0x29, 0x49}
 
 
-def run(names):
+def run(names, reuse=False):
+    """reuse: filter an already made raw log (/tmp/<n>.raw.jsonl) instead of replaying the scenario."""
     sys.path.insert(0, HERE)
     for n in names:
         raw = os.path.join("/tmp", n + ".raw.jsonl")
-        subprocess.check_call([sys.executable, os.path.join(HERE, "os_scenario.py"), os.path.join(ST, "traces", n + ".txt"), raw])
+        if not reuse:
+            subprocess.check_call([sys.executable, os.path.join(HERE, "os_scenario.py"), os.path.join(ST, "traces", n + ".txt"), raw])
+        seen = set()
         with open(raw) as f, open(os.path.join(RP, n + ".jsonl"), "w") as out:
             for line in f:
                 e = json.loads(line)
-                if (e["ev"] in NOISE and not (e["ev"] == "task_create" and e["caller"] == "0xea50")) or (e["ev"] == "event_post" and e["r0"] in TICK_EVENTS):
+                if e["ev"] == "task_create" and e["caller"] != "0xea50":
+                    if (e["r0"], e["r1"]) in seen:
+                        continue
+                    seen.add((e["r0"], e["r1"]))
+                if (e["ev"] in NOISE and e["ev"] != "task_create") or (e["ev"] == "event_post" and e["r0"] in TICK_EVENTS):
                     continue                  # the switch dispatcher's task_create (0xea50) is kept: sw_order
                 out.write(line)
 
@@ -179,30 +186,93 @@ def checks():
     m = log("match_natural")
     d1 = next(e["t"] for e in m.ev if e["ev"] == "deff_start" and e["r0"] == 1 and e["t"] > 20)
     out["mp_game_over_speech"] = result(any(e["ev"] == "snd_play" and e["r0"] == 0x1e and 0 <= e["t"] - d1 < 0.5 for e in m.ev), "replay match_natural: sound 0x1e (0x100f338) right after the attract deff 1 at the game over", "the attract counter 0x3afec (4 to 6 games) that decides which game overs have it")
-    out["mp_rotation_observed_2p"] = {"status": "not_replayable", "evidence": "the 2-player replay diverges from the PinMAME run after the extra-ball sequence (the harness' VUK handling), so the whole P1 P2 P1(extra) ... order is not reproduced; mp_events and mp_extra_ball cover the code's parts", "not_checked": ""}
+    def turns(lg):
+        """(cur_player, ball_num) at every ball start, from the RAM watch (0x3817c, 0x3817d): the state after each game_state 5 -> 0 change."""
+        cur, ball, out_ = 1, 1, [(1, 1)]
+        for e in lg.ev:
+            if e["ev"] == "var:cur_player":
+                cur = e["r0"]
+            elif e["ev"] == "var:ball_num":
+                ball = e["r0"]
+            elif e["ev"] == "var:game_state" and e["r0"] == 0 and e["r1"] == 5:
+                out_.append([e["t"], None, None])
+            if out_ and isinstance(out_[-1], list) and e["t"] - out_[-1][0] < 0.05:
+                out_[-1][1:] = [cur, ball]            # the player and ball set in the same tick as the end of bonus
+        return [(1, 1)] + [(c, b) for _, c, b in out_[1:]]
+    t2 = turns(m2)
+    sa = [e["t"] for e in m2.ev if e["ev"] == "var:shoot_again_pending" and e["t"] > 0]
+    want = [(1, 1), (2, 1), (1, 2), (1, 2), (2, 2), (1, 3)]
+    m4 = log("multiplayer_4p")
+    t4 = turns(m4)
+    ag = [e for e in m4.ev if e["ev"] == "deff_start" and e["r0"] == 26 and e["caller"] == "0x20724"]
+    want4 = [(1, 1), (2, 1), (3, 1), (3, 1), (4, 1), (1, 2), (2, 2), (3, 2), (4, 2), (1, 3), (2, 3)]
+    out["mp_rotation_observed_4p"] = result(t4[:11] == want4 and len(ag) == 1, f"replay multiplayer_4p (RAM watch 0x3817c / 0x3817d at each end of bonus): ball starts {t4[:11]} = P1 P2 P3 P3 (extra ball: deff 26 + leff 16 at 0x20724, same player and ball) P4 | P1 B2 P2 P3 P4 | P1 B3 P2 (ball_num changes when player 1 comes up)", "P3 B3, P4 B3 and the end of game on this replay (the scenario's drains outrun the game by about one turn; the end of game is mp_end_of_game on the 3-player replay)")
+    rs = log("replay_score")
+    aw = [e for e in rs.ev if e["ev"] in ("audit_add", "snd_play", "deff_start", "leff_start") and e["t"] > 9]
+    got = {(e["ev"], e["r0"]): e["caller"] for e in aw}
+    ok = got.get(("audit_add", 10)) == "0x22ec8" and got.get(("snd_play", 0x19)) == "0x1b4e4" and got.get(("deff_start", 28)) == "0x22cac" and got.get(("leff_start", 17)) == "0x22cdc"
+    out["mp_replay_in_mp"] = result(ok, "replay replay_score (score poked to 60,000,000 at 0x21109e4 = player 1, the 4-player scenario pokes player 3 at 0x21109ec the same way): at the end of the ball's bonus audit 10 (0x22ec8), the knocker sound 0x19 (0x1b4e4), deff 28 (0x22cac) and leff 17 (0x22cdc)", "the credit itself (the award type is adj 0xd; credits RAM did not change in this run) and the same award for a player of a multi-player game: the check runs per player in the same code (FUN_00022d2c), only the 1-player case is replayed")
+    out["mp_rotation_observed_2p"] = result(t2[:6] == want and len(sa) == 2, f"replay multiplayer_2p (RAM watch 0x3817c / 0x3817d at each end of bonus): ball starts {t2[:6]} = P1 B1, P2 B1, P1 B2, P1 B2 again (extra ball: shoot_again_pending 0x37430 set at {sa[0] if sa else 0:.1f} s, cleared at {sa[1] if len(sa) > 1 else 0:.1f} s, same player and ball, deff 26), P2 B2, P1 B3 (the scenario's marks lag one drain behind)", "P2 B3, match and attract in the 2-player game (the replay stops after P1 B3; the end of game is mp_end_of_game on the 3-player replay)")
 
     sw = g.ev
     pairs = [(i, e) for i, e in enumerate(sw) if e["ev"] == "event_post" and e["r0"] == 0x6c and e["caller"] == "0xea88"]
     okp = bool(pairs) and all(sw[i - 1]["ev"] == "task_create" and sw[i - 1]["caller"] == "0xea50" and sw[i - 1]["t"] == e["t"] for i, e in pairs)
     out["sw_order"] = result(okp, f"replay gi_and_tilt: {len(pairs)} accepted edges with flag 0x2000: task_create at 0xea50 then, in the same tick, event 0x6c at 0xea88", "the 0x6b path (0xead4) and that the handler body runs later in the tick's task pass")
-    out["ded_back_attract"] = {"status": "not_replayable", "evidence": "the harness has no `button back` / `plus` / `minus` mapping to the dedicated switches D21-D23 yet; the handler 0xfea8 and the mask 2 / 4 are in the code", "not_checked": ""}
-    out["ded_22_23"] = {"status": "not_replayable", "evidence": "same: D22 / D23 are not scripted in the harness; the table 0x040f4074 and the handler 0xfea8 are code", "not_checked": ""}
-    out["event_counts"] = {"status": "not_replayable", "evidence": "run-time sizes of the RAM hook lists after init; the static event_hook_add sites in the same fact are code", "not_checked": ""}
-    out["rule_counts"] = {"status": "not_replayable", "evidence": "run-time sizes of the rule lists at a game start; the static init sites in the same fact are code", "not_checked": ""}
+
+    nxt = (0xa7bf957a * 0x19660d + 1) % 2 ** 32           # the LCG step (RAM 0x372c4): next = seed * 0x19660d + 1
+    wins = {n: any(e["ev"] == "snd_play" and e["r0"] == 0x43 for e in log(n).ev) for n in ("match_natural", "match_forced_loss", "match_win")}
+    out["match_force"] = result(nxt * 10 >> 32 == 4 and wins["match_win"], f"replay match_win: pokeat 0x1b6ac writes the seed 0xa7bf957a at 0x372c4 just before random(10); the LCG gives next = {nxt:#x}, floor(next * 10 / 2^32) = 4, and the code awards the win (sound 0x43)", "")
+    out["match_runs"] = result(wins == {"match_natural": False, "match_forced_loss": False, "match_win": True}, "replay: match_natural loses, match_forced_loss (adj 30 = 0) loses, match_win wins, each through the same deff 38 (0x1b800)", "the score 757,740 of the same play (not logged in the stored replay)")
+
+    cd = log("coin_door_buttons")
+    keys = {(e["r0"], e["r1"]) for e in cd.ev if e["ev"] == "coin_door_key"}
+    out["ded_22_23"] = result({(150, 2), (151, 4), (152, 8), (149, 1)} <= keys, "replay coin_door_buttons: the dedicated switches 150 (D22 MINUS) and 151 (D23 PLUS) call 0xfc20 with mask 2 and 4, 152 (D24 SELECT) with 8, 149 (D21 BACK) with 1, all through the handler 0xfea8", "the volume / menu effect of each mask (service code)")
+    w = cd.window("key 7")
+    out["ded_back_attract"] = result(bool(has(w, "audit_add", 36)) and bool(has(w, "deff_start", 17)), "replay coin_door_buttons: BACK (mask 1) in attract, volume display not running -> audit 0x24 and deff 17", "the credit counter itself (RAM)")
+    sa = log("slam_attract")
+    w = sa.window("slam in attract", "end")
+    okh = bool(has(sa.ev, "slam_halt_loop"))
+    t_h = has(sa.ev, "slam_halt_loop")[0]["t"] - has(w, "event_post", 0x55)[0]["t"] if okh and has(w, "event_post", 0x55) else 0
+    out["slam_attract"] = result(okh and bool(has(w, "event_post", 0x54)) and bool(has(w, "deff_start", 24)), f"replay slam_attract: a slam with no game runs the same handler (0x23e40: events 0x55, 0x54, deff 24, sound 0x18) and the machine reaches the slam halt loop 0x10ce8 {t_h:.2f} s later (the watchdog reset in the machine)", "the 311-tick count of task 0x39 itself")
+    gs = [e for e in sa.ev if e["ev"] == "gi_shadow"]
+    out["slam_gi_shadow"] = result(len(gs) == 2 and gs[0]["r0"] == 0xfe and gs[1]["r0"] == 0xff, "replay slam_attract: the GI shadow RAM 0x3c758 is 0xfe at power-up (GI on) and 0xff after the slam (GI off)", "")
+
+    ls = json.load(open(os.path.join(RP, "lists.json")))
+    tr = os.path.join(ST, "traces", "tilt_modes.jsonl")
+    ref = {"event_hook": [], "rule": []}
+    for line in open(tr):
+        if '"ev":"event_hook"' in line or '"ev":"rule"' in line:
+            r = json.loads(line)
+            ref[r["ev"]].append({k: v for k, v in r.items() if k not in ("t", "ev")})
+    out["event_counts"] = result(ls["event_hook"]["rows"] == ref["event_hook"] and len(ref["event_hook"]) > 0, f"replay: the {len(ls['event_hook']['rows'])} hook nodes in the lists 0x3e3a0[id] read from the RAM the ROM's init built (tools/os_scenario.py dump_events), identical to the emulator's dump", "")
+    out["rule_counts"] = result(ls["rule"]["rows"] == ref["rule"] and len(ref["rule"]) > 0, f"replay: the {len(ls['rule']['rows'])} rule objects of the 6 lists 0x3e560[list] read from RAM after a game start (dump_rules), identical to the emulator's dump (fn, mode mask, prio, cond, id)", "")
+
+    gt = [(e["t"], e["r0"]) for e in g.ev if e["ev"] == "gi_shadow"]
+    st_ = [(e["t"], e["r0"]) for e in s.ev if e["ev"] == "gi_shadow"]
+    out["gi_init"] = result(gt[0] == (0.0, 0xfe) and st_[0] == (0.0, 0xfe), "replay gi_and_tilt / slam_tilt: the shadow 0x3c758 is 0xfe right after power-up (bit 0 = 0, GI on)", "the first write time and caller (0x7aa4) of the IO register")
+    t_w = next(t for t, v in gt if v == 0xff)
+    t_back = next(t for t, v in gt if t > t_w and v == 0xfe)
+    t_tilt = next(t for t, v in gt if t > 20 and v == 0xff)
+    t_on = next(t for t, v in gt if t > t_tilt and v == 0xfe)
+    t_drain = next(e["t"] for e in g.ev if e["ev"] == "event_post" and e["r0"] == 0x1e and e["t"] > t_tilt)
+    t_slam = next(t for t, v in st_ if v == 0xff)
+    ok = (0.15 < t_back - t_w < 0.4 and t_tilt < t_drain <= t_on and t_on - t_drain < 1.0 and bool(has(s.ev, "slam_halt_loop")) and t_slam > 0)
+    out["gi_states"] = result(ok, f"replay: power-up on (0xfe); a tilt warning (leff 11) turns GI off for {round((t_back - t_w) / TK)} ticks (the leff's sleep is 15: leff_table.csv); the tilt (leff 9) keeps it off until the end of ball at the drain (event 0x1e) and it is back on {t_on - t_drain:.2f} s after; the slam (leff 12) turns it off for good (the machine halts at 0x10ce8)", "the attract's leff 133 game-over show and the state after the watchdog reset (a fresh power-up)")
+    out["tilt_gi"] = result(t_tilt < t_drain <= t_on, f"replay gi_and_tilt: GI off from the tilt ({t_tilt:.2f} s) until the end-of-ball task at the drain ({t_drain:.2f} s, event 0x1e), on again at {t_on:.2f} s", "")
+
+    tm = log("tilt_modes")
+    w = tm.window("tilt during Disc Multiball")
+    t_tilt = has(w, "event_post", 0x66)[0]["t"]
+    wd = tm.window("all balls drain")
+    ok1 = not has(w, "event_post", 0x1e)                                 # the tilt itself ends no ball
+    ok2, miss = need(wd, [("deff_start", 52), ("leff_start", 52), ("snd_play", 0x2c), ("event_post", 0x1e), ("event_post", 0x1d), ("audit_add", 8)])
+    seq_ok = seq(wd, [("deff_start", 52), ("event_post", 0x1e)])
+    out["tilt_multiball"] = result(ok1 and ok2 and seq_ok and not has(wd, "deff_start", 25), f"replay tilt_modes (trough model with 3 balls in play): a tilt in Disc Multiball -> events 0x66 / 0x65 / 0x67 at {t_tilt:.1f} s and no end of ball; when the balls drain the multiball's end display runs (deff 52, leff 52, sound 0x2c), then events 0x1e / 0x1d, audit 8 and the next ball start, with no bonus (no deff 25). missing: {miss}", "the handler 0x10076e8 itself")
 
     # facts about the PinMAME harness or about the emulator's output: not game rules, kept `observed` with the reason
     why = {
-        "match_force": "the fact is the harness' way to force the draw (pokeat at 0x1b6ac); replay_win uses the same pokeat on the code and wins, which confirms the address",
-        "match_runs": "a summary of the three PinMAME runs, not a rule; replay match_natural / match_win / match_forced_loss are the code's runs",
-        "slam_harness": "PinMAME has no SAM watchdog; the Unicorn harness does not need the workaround",
-        "ded_harness_limits": "limits of libpinmame's keyboard handler, not the ROM",
-        "gi_observed_transitions": "PinMAME's GI output changes; the replay does not run the IO interrupt that writes the GI relay, so the GI state is read from the code (gi_bit, gi_states)",
-        "gi_states": "GI is written by the IO interrupt (0x133e8), which the harness does not run; the leff owners are in the code",
-        "gi_init": "the power-up value 0xfe is written by 0xc914 (code); the PinMAME GI output is the emulator's",
-        "tilt_gi": "the GI relay write is in the IO interrupt, not run by the harness",
-        "tilt_multiball": "the harness' drain returns one ball, so the multiball's end display (deff 52) is not reached; the 10076e8 handler is to be read",
-        "slam_attract": "the harness' slam in attract is not scripted in a replay yet",
-        "tick_measured": "the tick is 16.000 ms in the code (64 IO ticks of 250 us, TC0 RC=5000 set at 0x13484): the measured 16.02 / 16.19 ms are the emulator's, to be replaced by the code value (the classic DMD thread owns it)",
+        "slam_harness": "a fact about the emulator (PinMAME has no SAM watchdog and spins in 0x10ce8), not about the ROM; the Unicorn replay just stops there (slam_halt_loop)",
+        "ded_harness_limits": "a fact about libpinmame's keyboard handler (it rewrites switch column 0 every frame), not about the ROM",
     }
     for k, v in why.items():
         out.setdefault(k, {"status": "not_replayable", "evidence": v, "not_checked": ""})
@@ -213,6 +283,9 @@ def main():
     a = sys.argv[1:]
     if a and a[0] == "--run":
         run(a[1:])
+        return
+    if a and a[0] == "--filter":          # --filter SCENARIO...: filter /tmp/<n>.raw.jsonl made by os_scenario.py
+        run(a[1:], reuse=True)
         return
     res = checks()
     with open(os.path.join(ST, "replay_checks.json"), "w") as f:

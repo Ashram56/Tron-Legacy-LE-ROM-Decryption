@@ -59,6 +59,13 @@ def F(fid, fact, value, address, tag, evidence=""):
     return {"id": fid, "fact": fact, "value": value, "address": address, "tag": tag, "evidence": evidence}
 
 
+def rp(name):
+    """Events of a replay of the ROM's code (rom_data/states/replay/<name>.jsonl, tools/os_scenario.py): dicts {t, ev, r0, r1, caller}."""
+    with open(os.path.join(OUT, "replay", name + ".jsonl")) as f:
+        for line in f:
+            yield json.loads(line)
+
+
 def jl(name, pred=None):
     """Stream one trace; yield parsed rows that pass pred (applied to the raw line first for speed)."""
     p = os.path.join(TR, name + ".jsonl")
@@ -181,14 +188,16 @@ def gi():
                    "61-63, 67, 77, 79, 93, 108, 129, 133 (game over), 135, 153, 165, 168-170",
                    [20, 44, 48, 49, 50, 52, 55, 58, 61, 62, 63, 67, 77, 79, 93, 108, 129, 133, 135, 153, 165, 168, 169, 170],
                    "gi_claim call sites", "code", "callers of 0xc9dc / 0xcaf8 inside leff functions (static_calls.json)"))
-    # observed GI transitions per trace
+    # GI relay shadow transitions in the replays of the ROM's code (tools/os_scenario.py logs RAM 0x3c758 each tick)
     obs = []
-    for name in ("gi_and_tilt", "slam_tilt", "multiplayer_4p", "multiplayer_3p"):
-        for r in jl(name, lambda l: '"ev":"gi_out"' in l or '"ev":"gi_write"' in l or '"ev":"mark"' in l):
-            if r["ev"] == "gi_out":
-                obs.append({"trace": name, "t": r["t"], "gi": "on" if r["state"] else "off"})
-    facts.append(F("gi_observed_transitions", "Every PinMAME GI output change in the GI-traced scenarios",
-                   {"count": len(obs), "rows": obs}, "PinmameGetChangedGIs", "observed", "traces/*.jsonl ev=gi_out"))
+    for name in ("gi_and_tilt", "slam_tilt", "slam_attract"):
+        for line in open(os.path.join(OUT, "replay", name + ".jsonl")):
+            r = json.loads(line)
+            if r["ev"] == "gi_shadow":
+                obs.append({"scenario": name, "t": r["t"], "shadow": "0x%02x" % r["r0"], "gi": "off" if r["r0"] & 1 else "on"})
+    facts.append(F("gi_observed_transitions", "Every change of the GI relay shadow (RAM 0x3c758 bit 0) in the replays of the ROM's code: "
+                   "power-up on, tilt warning off 15 ticks, tilt off until the drain, slam off (the IO interrupt that copies it to the register is not run)",
+                   {"count": len(obs), "rows": obs}, "0x3c758, 0xc958, 0xc970", "replay", "replay/*.jsonl ev=gi_shadow (tools/os_scenario.py)"))
     facts.append(F("gi_doc_note", "io/README.md says the Vincent capture value 0xbe means 'bit 6 low, GI on'. GI-on is bit 0 = 0 "
                    "(0xbe and 0xfe both have bit 0 = 0); bit 6 is the aux latch pulse the IRQ toggles when it writes coils",
                    None, "0x133e8-0x13418", "code", "contradiction with io/README.md wording"))
@@ -239,10 +248,11 @@ def os_model():
           "service calls (0xf378, 0x42a8, deff queue 0x27ff0, ...), rng_next 0xc684 (lr 0x3409c), switch dispatcher 0xeadc "
           "-> 0xe85c, 0xfec0, then the ready tasks. One tick-loop pass = one counter increment (measured)",
           None, "0x15a7c, 0x3405c", "code", ""),
-        F("tick_measured", "Measured tick length (emulator, wall-clock emulated time per 0x37364 increment)",
-          {"samples": len(per), "mean_ms": round(sum(per) / len(per), 3) if per else None,
-           "attract_ms": 16.02, "game_ms": 16.19}, "0x37364", "observed",
-          "traces/gi_and_tilt.jsonl ev=tick (every 62 passes); game_flow.md quotes 16.26 ms"),
+        F("tick_length", "OS tick length from the code: TC0 runs at MCK/2 (CMR 0x4000 at 0x134d4) with RC = 5000 (0x1380 + 8 at 0x1351c) = one IO interrupt "
+          "(0x12070) every 250 us at MCK = 40 MHz, and the tick counter 0x37364 advances every 64 of them: 16.000 ms. PinMAME's measured 16.02 ms "
+          "(attract) / 16.19 ms (game) and the 16.26 ms of the older notes are the emulator's, not the machine's",
+          {"io_ticks_per_os_tick": 64, "io_tick_us": 250.0, "os_tick_ms": 16.0, "tc0_rc": 5000}, "0x134d4, 0x1351c, 0x120b4, 0x37364", "code",
+          "MCK = 40 MHz is the board's clock (crystal / PLL), read in the code per knowledge/dmd_animation_durations.md in Stern-SAM-Decryption"),
         F("tick_seconds", "ROM timers count ticks; 62 ticks is the ROM's 'one second' (e.g. tilt bob debounce 62 ticks, "
           "sleep(62) loops)", 62, "various", "code", ""),
     ]
@@ -261,7 +271,7 @@ def os_model():
     ]
     # --- event system
     names = event_names(sc)
-    hooks_rt = [r for r in jl("tilt_modes", lambda l: '"ev":"event_hook"' in l)]
+    hooks_rt = json.load(open(os.path.join(OUT, "replay", "lists.json")))["event_hook"]["rows"]   # RAM dump of the ROM's own init (tools/os_scenario.py dump_events)
     by_ev = collections.defaultdict(list)
     for r in hooks_rt:
         by_ev[r["event"]].append({"order": r["order"], "fn": r["fn"], "fn_name": ss.name_of(int(r["fn"], 16)),
@@ -291,7 +301,7 @@ def os_model():
               {"runtime_nodes": len(hooks_rt), "static_sites": len(sc["event_hook_add"]),
                "static_resolved": sum(1 for s in sc["event_hook_add"] if s["r1"] is not None),
                "event_post_sites": len(sc["event_post"])}, "0x3e3a0", "observed",
-              "traces/tilt_modes.jsonl ev=event_hook (dump after start)"),
+              "replay/lists.json event_hook (RAM dump after the ROM's init and a game start)"),
         ],
         "events": events,
     }
@@ -335,7 +345,7 @@ def os_model():
           "static_calls.json"),
     ]
     # --- rule lists
-    rules = [r for r in jl("tilt_modes", lambda l: '"ev":"rule"' in l)]
+    rules = json.load(open(os.path.join(OUT, "replay", "lists.json")))["rule"]["rows"]   # RAM dump of the ROM's own init (tools/os_scenario.py dump_rules)
     lists = collections.defaultdict(list)
     for r in rules:
         lists[r["list"]].append({k: r[k] for k in ("order", "obj", "vtable", "fn", "mode_mask", "prio", "cond", "id")})
@@ -388,7 +398,7 @@ def task_table(sc):
     rows = collections.OrderedDict()
 
     def add(tid, **kw):
-        r = rows.setdefault(tid, {"task_id": hx(tid), "fns": set(), "sites": set(), "observed_in": set(), "names": set()})
+        r = rows.setdefault(tid, {"task_id": hx(tid), "fns": set(), "sites": set(), "observed_in": set(), "replayed_in": set(), "names": set()})
         for k, v in kw.items():
             if v:
                 r[k].add(v)
@@ -403,6 +413,18 @@ def task_table(sc):
                 nm = ss.name_of(int(fn, 16))
                 if nm:
                     rows[tid]["names"].add(nm)
+    # tasks the ROM's code started in the replays (tools/os_scenario.py logs every task_create: r0 = id, r1 = function), then, apart, the ids the
+    # PinMAME traces saw (a capture: it only adds ids that no static site and no replay shows)
+    for p in sorted(glob.glob(os.path.join(OUT, "replay", "*.jsonl"))):
+        base = os.path.basename(p)[:-6]
+        for line in open(p):
+            if '"ev": "task_create"' not in line:
+                continue
+            r = json.loads(line)
+            add(r["r0"], fns="0x%x" % r["r1"], replayed_in=base)
+            nm = ss.name_of(r["r1"])
+            if nm:
+                rows[r["r0"]]["names"].add(nm)
     files = sorted(glob.glob(os.path.join(REPO, "rules", "traces", "*.jsonl"))) + sorted(glob.glob(os.path.join(TR, "*.jsonl")))
     for p in files:
         base = os.path.basename(p)[:-6]
@@ -422,8 +444,8 @@ def task_table(sc):
         out.append({"task_id": r["task_id"], "function_count": len(r["fns"]), "functions": sorted(r["fns"])[:24],
                     "names": sorted(r["names"])[:24],
                     "static_sites": sorted(r["sites"])[:12], "static_site_count": len(r["sites"]),
-                    "observed_in": sorted(r["observed_in"]),
-                    "tag": "observed" if r["observed_in"] else "code"})
+                    "replayed_in": sorted(r["replayed_in"]), "observed_in": sorted(r["observed_in"]),
+                    "tag": "replay" if r["replayed_in"] else ("code" if r["sites"] or not r["observed_in"] else "observed")})
     known = {0x2: "deff task (every display effect runs as task 2)", 0x3: "leff tasks", 0x29: "game start", 0x2a: "end of ball",
              0x2b: "ball search", 0x39: "slam reset (0x23e18)", 0x56: "SOS TOTAL display", 0x70: "skill shot A (left ramp)",
              0x72: "skill shot B (right ramp)", 0xa0: "SOS intro", 0xa1: "SOS quiet award", 0xa2: "SOS skip-bonus payer"}
@@ -433,7 +455,7 @@ def task_table(sc):
                         "create_unique 0xb718, recreate 0xb76c, timer_start 0xb7d0, timer_restart 0xb808, set_id 0xc0d0, "
                         "kill 0xba3c(id, mask), kill_range 0xbb40, running 0xbe68, running_range 0xbecc, spawn_child 0xb840. "
                         "Every switch handler runs as a task with the id from its switch descriptor (+0x14)",
-                        {"ids": len(out), "observed_ids": sum(1 for r in out if r["observed_in"])}, "0xb624..0xc0d0", "code", "")],
+                        {"ids": len(out), "replayed_ids": sum(1 for r in out if r["replayed_in"]), "observed_only_ids": sum(1 for r in out if r["tag"] == "observed")}, "0xb624..0xc0d0", "code", "")],
             "ids": out}
 
 
@@ -471,16 +493,15 @@ def game_flag_classes():
 
 # =====================================================================================================  Part B
 def rotation(name):
+    """cur_player, ball_num, num_players, tilt_warnings changes, the shoot-again deff 26 and the scenario marks, from the replay's RAM watch."""
     seq = []
-    cur = {"player": None, "ball": None}
-    for r in jl(name, lambda l: '"name":"cur_player"' in l or '"name":"ball_num"' in l or '"name":"num_players"' in l
-                or '"id":26,' in l and "deff_start" in l or '"ev":"mark"' in l or '"name":"tilt_warnings"' in l):
-        if r["ev"] == "var":
-            seq.append({"t": r["t"], r["name"]: r["value"]})
-        elif r["ev"] == "deff_start":
+    for r in rp(name):
+        if r["ev"] in ("var:cur_player", "var:ball_num", "var:num_players", "var:tilt_warnings"):
+            seq.append({"t": r["t"], r["ev"][4:]: r["r0"]})
+        elif r["ev"] == "deff_start" and r["r0"] == 26:
             seq.append({"t": r["t"], "shoot_again_deff_26": True})
-        elif r["ev"] == "mark":
-            seq.append({"t": r["t"], "mark": r["text"]})
+        elif r["ev"].startswith("mark:"):
+            seq.append({"t": r["t"], "mark": r["ev"][5:]})
     return seq
 
 
@@ -563,8 +584,8 @@ def per_player_scope():
                     ("0x37430", "shoot again pending", "shared"), ("0x3d46c", "extra balls lit [p-1]", "per_player"),
                     ("0x3d470", "extra balls collected [p-1]", "per_player"), ("0x2110900", "players in game", "shared"),
                     ("0x3817c", "current player", "shared"), ("0x3817d", "ball number", "shared")):
-        rows.append({"mode": "os", "address": a, "name": n, "size": "", "scope_text": "states watch list", "class": k,
-                     "tag": "observed"})
+        rows.append({"mode": "os", "address": a, "name": n, "size": "", "scope_text": "classified from the handlers (mp_rotation 0x214d0); the replay's RAM watch follows the same bytes", "class": k,
+                     "tag": "inferred"})
     return rows
 
 
@@ -606,20 +627,21 @@ def tilt():
           "states_ref.cpp watchdog emulation"),
     ]
     ev = []
-    for r in jl("tilt_modes", lambda l: '"ev":"event"' in l):
-        if r["id"] in (0x65, 0x66, 0x67, 0x68, 0x69, 0x1d, 0x1e, 0x1f):
-            ev.append({"t": r["t"], "event": hx(r["id"]), "caller": r["caller"]})
-    return {"facts": facts, "observed_event_sequence": ev}
+    for r in rp("tilt_modes"):
+        if r["ev"] == "event_post" and r["r0"] in (0x65, 0x66, 0x67, 0x68, 0x69, 0x1d, 0x1e, 0x1f):
+            ev.append({"t": r["t"], "event": hx(r["r0"]), "caller": r["caller"]})
+    return {"facts": facts, "observed_event_sequence": ev, "event_sequence_source": "replay of the ROM's code (replay/tilt_modes.jsonl)"}
 
 
 def sos_late():
-    st = {}
-    for r in jl("sos_stages_4_to_8", lambda l: '"name":"sos_' in l or '"ev":"mark"' in l or '"deff_start"' in l):
-        pass
-    seq = [r for r in jl("sos_stages_4_to_8", lambda l: ('"name":"sos_stage"' in l or '"name":"sos_needed_mask"' in l
-                                                        or '"name":"sos_total"' in l or '"ev":"mark"' in l
-                                                        or '"id":12' in l and "deff_start" in l
-                                                        or '"id":11' in l and "deff_start" in l))]
+    seq = []
+    for r in rp("sos_stages_4_to_8"):
+        if r["ev"] in ("var:sos_stage", "var:sos_needed_mask", "var:sos_total"):
+            seq.append({"t": r["t"], "ev": "var", "name": r["ev"][4:], "value": r["r0"], "old": r["r1"]})
+        elif r["ev"].startswith("mark:"):
+            seq.append({"t": r["t"], "ev": "mark", "text": r["ev"][5:]})
+        elif r["ev"] == "deff_start" and r["r0"] in (11, 12):
+            seq.append({"t": r["t"], "ev": "deff_start", "id": r["r0"]})
     chain = []
     for i in range(6):
         a = 0x040d3748 + 16 * i
@@ -659,7 +681,7 @@ def sos_late():
         F("sos_after", "After completion the ball stays in normal play; the drain shows bonus as usual", None, "", "observed",
           "t 94.1 drain"),
     ]
-    return {"facts": facts, "observed": seq}
+    return {"facts": facts, "observed": seq, "observed_source": "replay of the ROM's code (replay/sos_stages_4_to_8.jsonl)"}
 
 
 def match():

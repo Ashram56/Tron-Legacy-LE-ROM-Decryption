@@ -21,16 +21,16 @@
    "fact": "4 players, 3 balls: P1 P2 P3 P3(shoot again: deff 26 + leff 16, same ball) P4 | P1 ...; ball_num changes when player 1 comes up",
    "value": null,
    "address": "0x3817c, 0x3817d",
-   "tag": "observed",
-   "evidence": "traces/multiplayer_4p.jsonl"
+   "tag": "replay",
+   "evidence": "traces/multiplayer_4p.jsonl; replay multiplayer_4p (RAM watch 0x3817c / 0x3817d at each end of bonus): ball starts [(1, 1), (2, 1), (3, 1), (3, 1), (4, 1), (1, 2), (2, 2), (3, 2), (4, 2), (1, 3), (2, 3)] = P1 P2 P3 P3 (extra ball: deff 26 + leff 16 at 0x20724, same player and ball) P4 | P1 B2 P2 P3 P4 | P1 B3 P2 (ball_num changes when player 1 comes up) (not replayed: P3 B3, P4 B3 and the end of game on this replay (the scenario's drains outrun the game by about one turn; the end of game is mp_end_of_game on the 3-player replay))"
   },
   {
    "id": "mp_rotation_observed_2p",
    "fact": "2 players: P1 B1, P2 B1, P1 B2 (extra ball collected) -> P1 shoot again -> P2 B2, P1 B3, P2 B3 -> match -> attract",
    "value": null,
    "address": "0x3817c",
-   "tag": "observed",
-   "evidence": "traces/multiplayer_2p.jsonl; not replayable in the code harness: the 2-player replay diverges from the PinMAME run after the extra-ball sequence (the harness' VUK handling), so the whole P1 P2 P1(extra) ... order is not reproduced; mp_events and mp_extra_ball cover the code's parts"
+   "tag": "replay",
+   "evidence": "traces/multiplayer_2p.jsonl; replay multiplayer_2p (RAM watch 0x3817c / 0x3817d at each end of bonus): ball starts [(1, 1), (2, 1), (1, 2), (1, 2), (2, 2), (1, 3)] = P1 B1, P2 B1, P1 B2, P1 B2 again (extra ball: shoot_again_pending 0x37430 set at 48.8 s, cleared at 86.5 s, same player and ball, deff 26), P2 B2, P1 B3 (the scenario's marks lag one drain behind) (not replayed: P2 B3, match and attract in the 2-player game (the replay stops after P1 B3; the end of game is mp_end_of_game on the 3-player replay))"
   },
   {
    "id": "mp_events",
@@ -77,8 +77,8 @@
    "fact": "A replay score reached by one player in a multi-player game: credit + knocker 0x019 + deff 28 + leff 17 at that player's bonus end",
    "value": null,
    "address": "0x22cac",
-   "tag": "observed",
-   "evidence": "traces/multiplayer_4p.jsonl (P3 poked to 60 M)"
+   "tag": "replay",
+   "evidence": "traces/multiplayer_4p.jsonl (P3 poked to 60 M); replay replay_score (score poked to 60,000,000 at 0x21109e4 = player 1, the 4-player scenario pokes player 3 at 0x21109ec the same way): at the end of the ball's bonus audit 10 (0x22ec8), the knocker sound 0x19 (0x1b4e4), deff 28 (0x22cac) and leff 17 (0x22cdc) (not replayed: the credit itself (the award type is adj 0xd; credits RAM did not change in this run) and the same award for a player of a multi-player game: the check runs per player in the same code (FUN_00022d2c), only the 1-player case is replayed)"
   },
   {
    "id": "mp_game_over_speech",
@@ -2734,450 +2734,438 @@
    "address": "0x3d4f8",
    "name": "tilt warnings",
    "size": "",
-   "scope_text": "states watch list",
+   "scope_text": "classified from the handlers (mp_rotation 0x214d0); the replay's RAM watch follows the same bytes",
    "class": "per_ball_shared",
-   "tag": "observed"
+   "tag": "inferred"
   },
   {
    "mode": "os",
    "address": "0x372e8",
    "name": "valid playfield",
    "size": "",
-   "scope_text": "states watch list",
+   "scope_text": "classified from the handlers (mp_rotation 0x214d0); the replay's RAM watch follows the same bytes",
    "class": "per_ball_shared",
-   "tag": "observed"
+   "tag": "inferred"
   },
   {
    "mode": "os",
    "address": "0x37430",
    "name": "shoot again pending",
    "size": "",
-   "scope_text": "states watch list",
+   "scope_text": "classified from the handlers (mp_rotation 0x214d0); the replay's RAM watch follows the same bytes",
    "class": "shared",
-   "tag": "observed"
+   "tag": "inferred"
   },
   {
    "mode": "os",
    "address": "0x3d46c",
    "name": "extra balls lit [p-1]",
    "size": "",
-   "scope_text": "states watch list",
+   "scope_text": "classified from the handlers (mp_rotation 0x214d0); the replay's RAM watch follows the same bytes",
    "class": "per_player",
-   "tag": "observed"
+   "tag": "inferred"
   },
   {
    "mode": "os",
    "address": "0x3d470",
    "name": "extra balls collected [p-1]",
    "size": "",
-   "scope_text": "states watch list",
+   "scope_text": "classified from the handlers (mp_rotation 0x214d0); the replay's RAM watch follows the same bytes",
    "class": "per_player",
-   "tag": "observed"
+   "tag": "inferred"
   },
   {
    "mode": "os",
    "address": "0x2110900",
    "name": "players in game",
    "size": "",
-   "scope_text": "states watch list",
+   "scope_text": "classified from the handlers (mp_rotation 0x214d0); the replay's RAM watch follows the same bytes",
    "class": "shared",
-   "tag": "observed"
+   "tag": "inferred"
   },
   {
    "mode": "os",
    "address": "0x3817c",
    "name": "current player",
    "size": "",
-   "scope_text": "states watch list",
+   "scope_text": "classified from the handlers (mp_rotation 0x214d0); the replay's RAM watch follows the same bytes",
    "class": "shared",
-   "tag": "observed"
+   "tag": "inferred"
   },
   {
    "mode": "os",
    "address": "0x3817d",
    "name": "ball number",
    "size": "",
-   "scope_text": "states watch list",
+   "scope_text": "classified from the handlers (mp_rotation 0x214d0); the replay's RAM watch follows the same bytes",
    "class": "shared",
-   "tag": "observed"
+   "tag": "inferred"
   }
  ],
  "rotation": {
   "multiplayer_2p": [
    {
-    "t": 1.0076,
+    "t": 0.0,
     "num_players": 1
    },
    {
-    "t": 1.0076,
+    "t": 0.0,
     "cur_player": 1
    },
    {
-    "t": 1.0076,
+    "t": 0.0,
     "ball_num": 1
    },
    {
-    "t": 1.0076,
+    "t": 0.0,
     "tilt_warnings": 0
    },
    {
-    "t": 12.6507,
+    "t": 5.0243,
     "num_players": 2
    },
    {
-    "t": 15.9959,
+    "t": 7.6747,
     "mark": "P1_B1 valid (ZEN), a few shots"
    },
    {
-    "t": 23.7581,
+    "t": 14.9429,
     "mark": "P1_B1 drain (expect bonus, then player 2 up)"
    },
    {
-    "t": 25.8904,
+    "t": 17.0893,
     "cur_player": 2
    },
    {
-    "t": 33.8766,
+    "t": 25.951,
     "mark": "P2_B1 valid, shots"
    },
    {
-    "t": 42.3924,
+    "t": 34.211,
     "mark": "P2_B1 drain"
    },
    {
-    "t": 44.5144,
+    "t": 36.3574,
     "cur_player": 1
    },
    {
-    "t": 44.5144,
+    "t": 36.3574,
     "ball_num": 2
    },
    {
-    "t": 52.5136,
+    "t": 45.2191,
     "mark": "P1_B2 valid; short START press (no restart expected)"
    },
    {
-    "t": 54.9154,
+    "t": 47.4792,
     "mark": "poke: light extra ball for player 1 (OS lit count 0x3d46c = 1, scoop EB lit p1 0x2111894 = 1)"
    },
    {
-    "t": 55.4193,
+    "t": 47.9833,
     "mark": "P1_B2 collect extra ball at VUK"
    },
    {
-    "t": 63.593,
+    "t": 56.0645,
     "mark": "P1_B2 drain (expect bonus, then SHOOT AGAIN for player 1, not player 2)"
    },
    {
-    "t": 66.7544,
-    "shoot_again_deff_26": true
-   },
-   {
-    "t": 73.7012,
+    "t": 67.0725,
     "mark": "P1_B2 shoot-again ball valid"
    },
    {
-    "t": 80.8784,
+    "t": 74.1619,
     "mark": "P1_B2 shoot-again drain (expect player 2 next)"
    },
    {
-    "t": 83.0042,
-    "cur_player": 2
-   },
-   {
-    "t": 91.0009,
+    "t": 85.1699,
     "mark": "P2_B2"
    },
    {
-    "t": 100.3036,
-    "cur_player": 1
+    "t": 86.5032,
+    "shoot_again_deff_26": true
    },
    {
-    "t": 100.3036,
-    "ball_num": 3
-   },
-   {
-    "t": 108.3036,
+    "t": 103.2673,
     "mark": "P1_B3"
    },
    {
-    "t": 117.6067,
+    "t": 112.8444,
     "cur_player": 2
    },
    {
-    "t": 125.6052,
+    "t": 121.3646,
     "mark": "P2_B3 (last ball: expect bonus, high score check, match, game over)"
+   },
+   {
+    "t": 130.6003,
+    "cur_player": 1
+   },
+   {
+    "t": 130.6003,
+    "ball_num": 3
    }
   ],
   "multiplayer_3p": [
    {
-    "t": 1.0076,
+    "t": 0.0,
     "num_players": 1
    },
    {
-    "t": 1.0076,
+    "t": 0.0,
     "cur_player": 1
    },
    {
-    "t": 1.0076,
+    "t": 0.0,
     "ball_num": 1
    },
    {
-    "t": 1.0076,
+    "t": 0.0,
     "tilt_warnings": 0
    },
    {
-    "t": 12.6507,
+    "t": 5.0243,
     "num_players": 2
    },
    {
-    "t": 14.5017,
+    "t": 6.1788,
     "mark": "P1_B1 valid, then 3 coins + START adds player 3 during ball 1"
    },
    {
-    "t": 19.0184,
+    "t": 10.3739,
     "num_players": 3
    },
    {
-    "t": 24.4897,
+    "t": 15.7397,
     "cur_player": 2
    },
    {
-    "t": 28.4553,
+    "t": 20.6014,
     "mark": "P2_B1 valid, then TILT (3 bobs, adj 32 = 2 warnings)"
    },
    {
-    "t": 31.1746,
+    "t": 23.203,
     "tilt_warnings": 1
    },
    {
-    "t": 33.0639,
+    "t": 25.0729,
     "tilt_warnings": 2
    },
    {
-    "t": 37.1749,
+    "t": 29.0891,
     "mark": "P2_B1 tilted drain (expect no bonus, P3 up, tilt warnings reset)"
    },
    {
-    "t": 38.6717,
+    "t": 30.829,
     "cur_player": 3
    },
    {
-    "t": 38.6717,
+    "t": 30.829,
     "tilt_warnings": 0
    },
    {
-    "t": 43.2876,
+    "t": 36.0972,
     "mark": "P3_B1"
    },
    {
-    "t": 49.5955,
+    "t": 42.341,
     "cur_player": 1
    },
    {
-    "t": 49.5955,
+    "t": 42.341,
     "ball_num": 2
    },
    {
-    "t": 53.254,
+    "t": 46.78,
     "mark": "P1_B2: 3 coins + START (expect no 4th player on ball 2)"
    },
    {
-    "t": 62.3008,
+    "t": 55.6905,
     "cur_player": 2
    },
    {
-    "t": 66.0563,
+    "t": 60.1132,
     "mark": "P2_B2"
    },
    {
-    "t": 70.877,
+    "t": 64.975,
     "cur_player": 3
    },
    {
-    "t": 74.8577,
+    "t": 69.7066,
     "mark": "P3_B2"
    },
    {
-    "t": 79.6799,
+    "t": 74.5684,
     "cur_player": 1
    },
    {
-    "t": 79.6799,
+    "t": 74.5684,
     "ball_num": 3
    },
    {
-    "t": 83.6484,
+    "t": 79.3,
     "mark": "P1_B3"
    },
    {
-    "t": 88.4667,
+    "t": 84.1618,
     "cur_player": 2
    },
    {
-    "t": 92.4484,
+    "t": 88.8934,
     "mark": "P2_B3"
    },
    {
-    "t": 97.2714,
+    "t": 93.7552,
     "cur_player": 3
    },
    {
-    "t": 101.2516,
+    "t": 98.4868,
     "mark": "P3_B3 (last ball of the game)"
    }
   ],
   "multiplayer_4p": [
    {
-    "t": 1.0076,
+    "t": 0.0,
     "num_players": 1
    },
    {
-    "t": 1.0076,
+    "t": 0.0,
     "cur_player": 1
    },
    {
-    "t": 1.0076,
+    "t": 0.0,
     "ball_num": 1
    },
    {
-    "t": 1.0076,
+    "t": 0.0,
     "tilt_warnings": 0
    },
    {
-    "t": 16.3105,
+    "t": 7.4633,
     "num_players": 2
    },
    {
-    "t": 17.2352,
+    "t": 8.3902,
     "num_players": 3
    },
    {
-    "t": 18.1292,
+    "t": 9.317,
     "num_players": 4
    },
    {
-    "t": 19.9961,
+    "t": 10.4714,
     "mark": "P1_B1"
    },
    {
-    "t": 26.5578,
+    "t": 16.7641,
     "cur_player": 2
    },
    {
-    "t": 29.5513,
+    "t": 20.6339,
     "mark": "P2_B1"
    },
    {
-    "t": 36.1497,
+    "t": 26.9266,
     "cur_player": 3
    },
    {
-    "t": 39.092,
+    "t": 30.7964,
     "mark": "P3_B1"
    },
    {
-    "t": 43.5214,
+    "t": 34.9427,
     "mark": "poke: light extra ball for player 3"
    },
    {
-    "t": 53.3154,
-    "shoot_again_deff_26": true
-   },
-   {
-    "t": 55.2918,
+    "t": 47.5442,
     "mark": "P3_B1 shoot again (same player, same ball)"
    },
    {
-    "t": 62.1452,
-    "cur_player": 4
-   },
-   {
-    "t": 63.9645,
+    "t": 56.9263,
     "mark": "P4_B1"
    },
    {
-    "t": 71.1974,
-    "cur_player": 1
-   },
-   {
-    "t": 71.1974,
-    "ball_num": 2
-   },
-   {
-    "t": 73.5067,
+    "t": 67.0888,
     "mark": "P1_B2"
    },
    {
-    "t": 80.0649,
-    "cur_player": 2
+    "t": 75.0562,
+    "shoot_again_deff_26": true
    },
    {
-    "t": 83.0558,
+    "t": 77.2513,
     "mark": "P2_B2"
    },
    {
-    "t": 89.6204,
-    "cur_player": 3
+    "t": 85.6089,
+    "cur_player": 4
    },
    {
-    "t": 92.5989,
+    "t": 87.4138,
     "mark": "P3_B2"
    },
    {
-    "t": 99.1553,
-    "cur_player": 4
-   },
-   {
-    "t": 102.1467,
-    "mark": "P4_B2"
-   },
-   {
-    "t": 108.732,
+    "t": 93.7064,
     "cur_player": 1
    },
    {
-    "t": 108.732,
-    "ball_num": 3
+    "t": 93.7064,
+    "ball_num": 2
    },
    {
-    "t": 111.6913,
-    "mark": "P1_B3"
+    "t": 97.5763,
+    "mark": "P4_B2"
    },
    {
-    "t": 118.2417,
+    "t": 103.8689,
     "cur_player": 2
    },
    {
-    "t": 121.2333,
-    "mark": "P2_B3"
+    "t": 107.7388,
+    "mark": "P1_B3"
    },
    {
-    "t": 127.7985,
+    "t": 114.0314,
     "cur_player": 3
    },
    {
-    "t": 130.7768,
-    "mark": "P3_B3"
+    "t": 117.9013,
+    "mark": "P2_B3"
    },
    {
-    "t": 135.208,
-    "mark": "poke: player 3 score = 60,000,000"
-   },
-   {
-    "t": 140.4875,
+    "t": 124.389,
     "cur_player": 4
    },
    {
-    "t": 140.8234,
+    "t": 128.0638,
+    "mark": "P3_B3"
+   },
+   {
+    "t": 132.2101,
+    "mark": "poke: player 3 score = 60,000,000"
+   },
+   {
+    "t": 134.8604,
+    "cur_player": 1
+   },
+   {
+    "t": 134.8604,
+    "ball_num": 3
+   },
+   {
+    "t": 138.7303,
     "mark": "P4_B3"
    },
    {
-    "t": 150.3465,
+    "t": 145.0229,
+    "cur_player": 2
+   },
+   {
+    "t": 148.8928,
     "mark": "end of game: bonus P4, high score entry for player 3 (press START 3 times to enter initials)"
    },
    {
-    "t": 173.7451,
+    "t": 172.0308,
     "mark": "game over"
    }
   ]

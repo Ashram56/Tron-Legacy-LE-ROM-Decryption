@@ -19,17 +19,17 @@
    "evidence": ""
   },
   {
-   "id": "tick_measured",
-   "fact": "Measured tick length (emulator, wall-clock emulated time per 0x37364 increment)",
+   "id": "tick_length",
+   "fact": "OS tick length from the code: TC0 runs at MCK/2 (CMR 0x4000 at 0x134d4) with RC = 5000 (0x1380 + 8 at 0x1351c) = one IO interrupt (0x12070) every 250 us at MCK = 40 MHz, and the tick counter 0x37364 advances every 64 of them: 16.000 ms. PinMAME's measured 16.02 ms (attract) / 16.19 ms (game) and the 16.26 ms of the older notes are the emulator's, not the machine's",
    "value": {
-    "samples": 50,
-    "mean_ms": 16.13,
-    "attract_ms": 16.02,
-    "game_ms": 16.19
+    "io_ticks_per_os_tick": 64,
+    "io_tick_us": 250.0,
+    "os_tick_ms": 16.0,
+    "tc0_rc": 5000
    },
-   "address": "0x37364",
-   "tag": "observed",
-   "evidence": "traces/gi_and_tilt.jsonl ev=tick (every 62 passes); game_flow.md quotes 16.26 ms; not replayable in the code harness: the tick is 16.000 ms in the code (64 IO ticks of 250 us, TC0 RC=5000 set at 0x13484): the measured 16.02 / 16.19 ms are the emulator's, to be replaced by the code value (the classic DMD thread owns it)"
+   "address": "0x134d4, 0x1351c, 0x120b4, 0x37364",
+   "tag": "code",
+   "evidence": "MCK = 40 MHz is the board's clock (crystal / PLL), read in the code per knowledge/dmd_animation_durations.md in Stern-SAM-Decryption"
   },
   {
    "id": "tick_seconds",
@@ -111,8 +111,8 @@
      "event_post_sites": 136
     },
     "address": "0x3e3a0",
-    "tag": "observed",
-    "evidence": "traces/tilt_modes.jsonl ev=event_hook (dump after start); not replayable in the code harness: run-time sizes of the RAM hook lists after init; the static event_hook_add sites in the same fact are code"
+    "tag": "replay",
+    "evidence": "replay/lists.json event_hook (RAM dump after the ROM's init and a game start); replay: the 131 hook nodes in the lists 0x3e3a0[id] read from the RAM the ROM's init built (tools/os_scenario.py dump_events), identical to the emulator's dump"
    }
   ],
   "events": [
@@ -2722,7 +2722,8 @@
     "fact": "Task ids are u16 numbers chosen by the caller (not handles). task_create 0xb624, create_unique 0xb718, recreate 0xb76c, timer_start 0xb7d0, timer_restart 0xb808, set_id 0xc0d0, kill 0xba3c(id, mask), kill_range 0xbb40, running 0xbe68, running_range 0xbecc, spawn_child 0xb840. Every switch handler runs as a task with the id from its switch descriptor (+0x14)",
     "value": {
      "ids": 137,
-     "observed_ids": 100
+     "replayed_ids": 62,
+     "observed_only_ids": 5
     },
     "address": "0xb624..0xc0d0",
     "tag": "code",
@@ -2739,13 +2740,14 @@
      "task_recreate 0x1010b80"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
    },
    {
     "task_id": "0x2",
-    "function_count": 121,
+    "function_count": 123,
     "functions": [
      "0x1000000",
      "0x1000128",
@@ -2789,19 +2791,34 @@
      "deff_003_technician_alert",
      "deff_005",
      "deff_010",
+     "deff_012_operator_alert",
      "deff_019",
      "deff_020_ball_saved",
      "deff_021_tilt",
      "deff_023_danger",
      "deff_024_slam_tilt",
      "deff_025_bonus",
-     "deff_026_player",
-     "deff_028"
+     "deff_026_player"
     ],
     "static_sites": [
      "task_create 0x27db8"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "coin_door_buttons",
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_attract",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "attract_and_service",
      "bonus",
@@ -2845,7 +2862,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": "deff task (every display effect runs as task 2)"
    },
    {
@@ -2907,6 +2924,21 @@
      "task_create 0x8924"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "coin_door_buttons",
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_attract",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "attract_and_service",
      "bonus",
@@ -2950,12 +2982,12 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": "leff tasks"
    },
    {
     "task_id": "0x4",
-    "function_count": 43,
+    "function_count": 44,
     "functions": [
      "0x102a1b4",
      "0x102a294",
@@ -3010,6 +3042,21 @@
     ],
     "static_sites": [],
     "static_site_count": 0,
+    "replayed_in": [
+     "coin_door_buttons",
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_attract",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "attract_and_service",
      "bonus",
@@ -3053,7 +3100,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -3069,6 +3116,19 @@
      "task_create_unique 0xaa54"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -3110,7 +3170,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -3126,6 +3186,7 @@
      "task_create_unique 0x109b8"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -3139,6 +3200,7 @@
      "task_create 0x10380b8"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -3156,6 +3218,21 @@
      "task_recreate 0x100bb9c"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "coin_door_buttons",
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_attract",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "attract_and_service",
      "bonus",
@@ -3199,7 +3276,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -3213,10 +3290,13 @@
      "task_recreate 0xfe08"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "coin_door_buttons"
+    ],
     "observed_in": [
      "coin_door_buttons"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -3233,6 +3313,7 @@
      "task_recreate 0xa3a8"
     ],
     "static_site_count": 2,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -3250,6 +3331,21 @@
      "task_recreate 0x114ac"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "coin_door_buttons",
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_attract",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "attract_and_service",
      "bonus",
@@ -3293,7 +3389,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -3309,6 +3405,19 @@
      "task_create 0x4cd4"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -3350,7 +3459,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -3366,6 +3475,21 @@
      "task_create 0x1fa54"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "coin_door_buttons",
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_attract",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "attract_and_service",
      "bonus",
@@ -3409,7 +3533,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -3425,8 +3549,21 @@
      "task_recreate 0x1e6ec"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [],
-    "tag": "code",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -3442,6 +3579,7 @@
      "task_recreate 0x1e648"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -3463,6 +3601,21 @@
     ],
     "static_sites": [],
     "static_site_count": 0,
+    "replayed_in": [
+     "coin_door_buttons",
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_attract",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "attract_and_service",
      "bonus",
@@ -3506,22 +3659,37 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
     "task_id": "0x1a",
-    "function_count": 2,
+    "function_count": 3,
     "functions": [
      "0x102a31c",
+     "0x1d994",
      "0x1dc70"
     ],
     "names": [
      "FUN_0001dc70",
+     "sw18_trough_4_l",
      "sw23_shooter_lane"
     ],
     "static_sites": [],
     "static_site_count": 0,
+    "replayed_in": [
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -3563,7 +3731,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -3579,6 +3747,11 @@
     ],
     "static_sites": [],
     "static_site_count": 0,
+    "replayed_in": [
+     "multiplayer_2p",
+     "multiplayer_4p",
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -3602,7 +3775,7 @@
      "sos_stages_4_to_8",
      "tron_targets"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -3614,6 +3787,7 @@
      "task_set_id 0x1eb28"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -3627,6 +3801,7 @@
      "task_set_id 0x20b8c"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": "game start"
@@ -3640,6 +3815,7 @@
      "task_set_id 0x207c4"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": "end of ball"
@@ -3672,6 +3848,9 @@
      "task_create_unique 0x1f870"
     ],
     "static_site_count": 6,
+    "replayed_in": [
+     "multiplayer_2p"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -3681,7 +3860,7 @@
      "game_flow",
      "tron_targets"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": "ball search"
    },
    {
@@ -3693,6 +3872,7 @@
      "task_set_id 0x20da4"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -3710,6 +3890,21 @@
      "task_create_unique 0x20484"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "coin_door_buttons",
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_attract",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "attract_and_service",
      "bonus",
@@ -3753,7 +3948,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -3769,13 +3964,18 @@
      "task_create_unique 0x245dc"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "gi_and_tilt",
+     "multiplayer_3p",
+     "tilt_modes"
+    ],
     "observed_in": [
      "game_flow_tilt",
      "gi_and_tilt",
      "multiplayer_3p",
      "tilt_modes"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -3791,6 +3991,12 @@
      "task_recreate 0x19aec"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "gi_and_tilt",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -3826,7 +4032,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -3838,6 +4044,7 @@
      "task_set_id 0x19aa8"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -3853,6 +4060,10 @@
      "task_create 0x22edc"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "replay_score",
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "bonus_skip",
      "multiplayer_4p",
@@ -3860,7 +4071,7 @@
      "portal_multiball_shots",
      "sos_stages_4_to_8"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -3874,6 +4085,7 @@
      "task_recreate 0x24b18"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -3889,6 +4101,7 @@
      "task_recreate 0x21e0c"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -3904,6 +4117,7 @@
      "task_create 0x225b8"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -3917,6 +4131,7 @@
     "names": [],
     "static_sites": [],
     "static_site_count": 0,
+    "replayed_in": [],
     "observed_in": [
      "find_flynn_and_items",
      "flynns_arcade",
@@ -3939,10 +4154,14 @@
      "task_create 0x23ee0"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "slam_attract",
+     "slam_tilt"
+    ],
     "observed_in": [
      "slam_tilt"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": "slam reset (0x23e18)"
    },
    {
@@ -3954,6 +4173,7 @@
      "task_set_id 0x23e28"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -3971,6 +4191,7 @@
      "task_recreate 0x19fcc"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -3987,6 +4208,7 @@
      "task_timer_restart 0x101bc78"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -4007,7 +4229,7 @@
      "tilt_modes",
      "tron_targets"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -4022,6 +4244,19 @@
      "task_timer_restart 0x102a344"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -4063,7 +4298,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -4078,6 +4313,19 @@
      "task_timer_restart 0x102a354"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -4119,7 +4367,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -4134,6 +4382,10 @@
      "task_timer_restart 0x102ab8c"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "daft_punk_multiball",
      "disc_multiball",
@@ -4147,7 +4399,7 @@
      "switches_and_shots",
      "tilt_modes"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -4163,6 +4415,7 @@
      "task_create 0x100f7b0"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "clu_hurryup",
      "end_of_line_multiball_scoring",
@@ -4173,7 +4426,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -4188,6 +4441,21 @@
      "task_timer_restart 0x1012760"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "coin_door_buttons",
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_attract",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "attract_and_service",
      "bonus",
@@ -4231,7 +4499,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -4247,6 +4515,19 @@
      "task_create_unique 0x100f150"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -4288,7 +4569,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -4304,6 +4585,19 @@
      "task_recreate 0x100f248"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -4345,7 +4639,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -4361,6 +4655,12 @@
      "task_create_unique 0x100f41c"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_3p"
+    ],
     "observed_in": [
      "game_flow",
      "match_forced_loss",
@@ -4370,7 +4670,7 @@
      "multiplayer_3p",
      "multiplayer_4p"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -4384,13 +4684,18 @@
      "task_recreate 0x1010b44"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "gi_and_tilt",
+     "multiplayer_3p",
+     "tilt_modes"
+    ],
     "observed_in": [
      "game_flow_tilt",
      "gi_and_tilt",
      "multiplayer_3p",
      "tilt_modes"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -4402,13 +4707,18 @@
     "names": [],
     "static_sites": [],
     "static_site_count": 0,
+    "replayed_in": [
+     "gi_and_tilt",
+     "multiplayer_3p",
+     "tilt_modes"
+    ],
     "observed_in": [
      "game_flow_tilt",
      "gi_and_tilt",
      "multiplayer_3p",
      "tilt_modes"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -4422,6 +4732,14 @@
      "task_recreate 0x1033864"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_4p",
+     "slam_tilt"
+    ],
     "observed_in": [
      "match_forced_loss",
      "match_natural",
@@ -4432,7 +4750,7 @@
      "switches_and_shots",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -4447,10 +4765,11 @@
      "task_timer_restart 0x10339ac"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -4464,11 +4783,12 @@
      "task_create_unique 0x1007590"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "disc_multiball",
      "disc_multiball_restart"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -4482,10 +4802,11 @@
      "task_create_unique 0x1006278"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "end_of_line_multiball"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -4499,10 +4820,11 @@
      "task_create_unique 0x101f74c"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "quorra_multiball"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -4516,10 +4838,11 @@
      "task_create_unique 0x101b3f8"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "light_cycle_multiball"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -4533,10 +4856,11 @@
      "task_create_unique 0x1001db4"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "clu_hurryup"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -4550,11 +4874,12 @@
      "task_create_unique 0x1013b08"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "bonus",
      "gem_hurryup"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -4568,10 +4893,11 @@
      "task_create_unique 0x1031ee8"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -4585,11 +4911,14 @@
      "task_create_unique 0x1026748"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "sea_of_simulation",
      "sos_stages_4_to_8"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": "SOS TOTAL display"
    },
    {
@@ -4603,11 +4932,12 @@
      "task_recreate 0x102f984"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "portal_multiball",
      "portal_multiball_shots"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -4625,11 +4955,12 @@
      "task_recreate 0x1031f38"
     ],
     "static_site_count": 3,
+    "replayed_in": [],
     "observed_in": [
      "light_cycle_multiball_repeat_and_stack",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -4644,11 +4975,12 @@
      "task_recreate 0x1031f70"
     ],
     "static_site_count": 2,
+    "replayed_in": [],
     "observed_in": [
      "light_cycle_multiball_repeat_and_stack",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -4660,6 +4992,7 @@
      "task_set_id 0x103179c"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -4677,6 +5010,7 @@
      "task_create 0x101cfc0"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -4690,6 +5024,7 @@
      "task_set_id 0x101cf6c"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -4707,6 +5042,9 @@
      "task_create 0x1029be0"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "combos",
      "light_cycle_multiball",
@@ -4717,7 +5055,7 @@
      "sos_stages_4_to_8",
      "switches_and_shots"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -4733,12 +5071,13 @@
      "task_create 0x1029fa4"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "end_of_line_multiball",
      "gem_hurryup",
      "switches_and_shots"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -4754,6 +5093,10 @@
      "task_timer_restart 0x102a920"
     ],
     "static_site_count": 2,
+    "replayed_in": [
+     "multiplayer_4p",
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "clu_hurryup",
      "combos",
@@ -4778,7 +5121,7 @@
      "switches_and_shots",
      "tilt_modes"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -4793,6 +5136,10 @@
      "task_timer_restart 0x102a874"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "multiplayer_4p",
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "clu_hurryup",
      "combos",
@@ -4805,7 +5152,7 @@
      "sos_stages_4_to_8",
      "switches_and_shots"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -4821,6 +5168,19 @@
      "task_timer_restart 0x102a884"
     ],
     "static_site_count": 2,
+    "replayed_in": [
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -4862,7 +5222,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -4877,6 +5237,10 @@
      "task_timer_restart 0x102a910"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "multiplayer_4p",
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "clu_hurryup",
      "combos",
@@ -4888,7 +5252,7 @@
      "sos_stages_4_to_8",
      "switches_and_shots"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -4904,6 +5268,18 @@
      "task_create 0x1028c3c"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_tilt",
+     "tilt_modes"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -4922,7 +5298,7 @@
      "tilt_modes",
      "zen_rollover"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": "skill shot A (left ramp)"
    },
    {
@@ -4934,6 +5310,7 @@
      "task_set_id 0x1028c00"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -4951,11 +5328,12 @@
      "task_create 0x1028e28"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "combos",
      "skill_shots_b"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": "skill shot B (right ramp)"
    },
    {
@@ -4967,6 +5345,7 @@
      "task_set_id 0x1028dec"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -4984,6 +5363,19 @@
      "task_create 0x1028fc0"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -5025,7 +5417,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -5037,6 +5429,7 @@
      "task_set_id 0x1028f84"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -5052,13 +5445,16 @@
     ],
     "static_sites": [],
     "static_site_count": 0,
+    "replayed_in": [
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "flynns_arcade",
      "sos_stages_4_to_8",
      "tron_targets",
      "zen_rollover"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -5073,13 +5469,16 @@
      "task_timer_restart 0x102c748"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "flynns_arcade",
      "sos_stages_4_to_8",
      "tron_targets",
      "zen_rollover"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -5093,6 +5492,19 @@
      "task_recreate 0x101c1a8"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -5134,7 +5546,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -5150,6 +5562,21 @@
     ],
     "static_sites": [],
     "static_site_count": 0,
+    "replayed_in": [
+     "coin_door_buttons",
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_attract",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "attract_and_service",
      "bonus",
@@ -5193,7 +5620,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -5210,6 +5637,10 @@
      "task_timer_restart 0x102b034"
     ],
     "static_site_count": 3,
+    "replayed_in": [
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "disc_multiball",
      "disc_multiball_restart",
@@ -5219,7 +5650,7 @@
      "switches_and_shots",
      "tilt_modes"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -5235,6 +5666,21 @@
     ],
     "static_sites": [],
     "static_site_count": 0,
+    "replayed_in": [
+     "coin_door_buttons",
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_attract",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "attract_and_service",
      "bonus",
@@ -5278,7 +5724,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -5294,6 +5740,19 @@
      "task_create 0x1020174"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -5335,7 +5794,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -5351,6 +5810,19 @@
      "task_recreate 0x101ff3c"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -5392,7 +5864,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -5454,6 +5926,21 @@
      "task_create 0x101b940"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "coin_door_buttons",
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_attract",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "attract_and_service",
      "bonus",
@@ -5497,7 +5984,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -5513,11 +6000,12 @@
      "task_create 0x1031df0"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "light_cycle_multiball_repeat_and_stack",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -5533,12 +6021,13 @@
      "task_create_unique 0x10121d0"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "daft_punk_multiball",
      "end_of_line_multiball",
      "end_of_line_multiball_scoring"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -5552,6 +6041,10 @@
     ],
     "static_sites": [],
     "static_site_count": 0,
+    "replayed_in": [
+     "multiplayer_2p",
+     "multiplayer_4p"
+    ],
     "observed_in": [
      "daft_punk_multiball",
      "end_of_line_multiball",
@@ -5560,7 +6053,7 @@
      "multiplayer_2p",
      "multiplayer_4p"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -5576,6 +6069,9 @@
      "task_recreate 0x1029098"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "flynns_arcade",
      "portal_multiball",
@@ -5585,7 +6081,7 @@
      "skill_shots_c",
      "sos_stages_4_to_8"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -5601,13 +6097,14 @@
      "task_recreate 0x1003a20"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "combos_eol_jackpot",
      "daft_punk_multiball",
      "end_of_line_multiball",
      "end_of_line_multiball_scoring"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -5623,13 +6120,16 @@
      "task_recreate 0x10071d8"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "tilt_modes"
+    ],
     "observed_in": [
      "disc_multiball",
      "disc_multiball_restart",
      "recognizer_and_disc_battle",
      "tilt_modes"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -5645,11 +6145,14 @@
      "task_recreate 0x10076f8"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "tilt_modes"
+    ],
     "observed_in": [
      "disc_multiball_restart",
      "tilt_modes"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -5665,10 +6168,11 @@
      "task_recreate 0x10078ac"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "disc_multiball_restart"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -5684,11 +6188,12 @@
      "task_recreate 0x101f648"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "light_cycle_multiball_repeat_and_stack",
      "quorra_multiball"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -5704,11 +6209,12 @@
      "task_recreate 0x101b334"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "light_cycle_multiball",
      "light_cycle_multiball_repeat_and_stack"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -5724,10 +6230,11 @@
      "task_recreate 0x1001fdc"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "clu_hurryup"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -5743,11 +6250,12 @@
      "task_recreate 0x1013d00"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "bonus",
      "gem_hurryup"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -5763,6 +6271,11 @@
      "task_create 0x100def4"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "multiplayer_2p",
+     "multiplayer_4p",
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "clu_hurryup",
      "combos_eol_jackpot",
@@ -5782,7 +6295,7 @@
      "skill_shots_c",
      "sos_stages_4_to_8"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -5798,11 +6311,12 @@
      "task_recreate 0x10319a8"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "light_cycle_multiball_repeat_and_stack",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -5818,6 +6332,7 @@
      "task_create 0x1020d7c"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -5835,13 +6350,16 @@
      "task_recreate 0x102c708"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "flynns_arcade",
      "sos_stages_4_to_8",
      "tron_targets",
      "zen_rollover"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -5857,11 +6375,14 @@
      "task_recreate 0x1026558"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "sea_of_simulation",
      "sos_stages_4_to_8"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": "SOS intro"
    },
    {
@@ -5901,6 +6422,7 @@
      "task_create 0x10262a4"
     ],
     "static_site_count": 9,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": "SOS quiet award"
@@ -5918,11 +6440,14 @@
      "task_create 0x10246e4"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "sea_of_simulation",
      "sos_stages_4_to_8"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": "SOS skip-bonus payer"
    },
    {
@@ -5938,6 +6463,7 @@
      "task_create_unique 0x102e5bc"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -5955,11 +6481,12 @@
      "task_recreate 0x102f5a8"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "portal_multiball",
      "portal_multiball_shots"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -5975,12 +6502,13 @@
      "task_recreate 0x1004da0"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "daft_punk_multiball",
      "end_of_line_multiball",
      "end_of_line_multiball_scoring"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -5996,6 +6524,10 @@
      "task_recreate 0x1006578"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "daft_punk_multiball",
      "disc_multiball",
@@ -6009,7 +6541,7 @@
      "sos_stages_4_to_8",
      "tilt_modes"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -6026,6 +6558,21 @@
      "task_recreate 0x1006784"
     ],
     "static_site_count": 2,
+    "replayed_in": [
+     "coin_door_buttons",
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_attract",
+     "slam_tilt",
+     "sos_stages_4_to_8",
+     "tilt_modes"
+    ],
     "observed_in": [
      "attract_and_service",
      "bonus",
@@ -6069,7 +6616,7 @@
      "zen_rollover",
      "zuse_fast_scoring"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -6083,6 +6630,7 @@
     ],
     "static_sites": [],
     "static_site_count": 0,
+    "replayed_in": [],
     "observed_in": [
      "disc_multiball",
      "disc_multiball_restart"
@@ -6103,11 +6651,14 @@
      "task_recreate 0x10076c8"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "tilt_modes"
+    ],
     "observed_in": [
      "disc_multiball_restart",
      "tilt_modes"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -6119,6 +6670,7 @@
      "task_set_id 0x1007670"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -6132,6 +6684,7 @@
      "task_set_id 0x1007684"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -6149,10 +6702,11 @@
      "task_recreate 0x1005184"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "end_of_line_multiball"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -6164,6 +6718,7 @@
      "task_set_id 0x1005108"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -6179,6 +6734,7 @@
     ],
     "static_sites": [],
     "static_site_count": 0,
+    "replayed_in": [],
     "observed_in": [
      "quorra_multiball"
     ],
@@ -6198,10 +6754,11 @@
      "task_recreate 0x101b474"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "light_cycle_multiball"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -6213,6 +6770,7 @@
      "task_set_id 0x101b428"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -6230,11 +6788,12 @@
      "task_recreate 0x1018438"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "light_cycle_multiball",
      "light_cycle_multiball_repeat_and_stack"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -6246,6 +6805,7 @@
      "task_set_id 0x1018354"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -6263,10 +6823,11 @@
      "task_recreate 0x10185b0"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "light_cycle_multiball"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -6278,6 +6839,7 @@
      "task_set_id 0x10184f8"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -6296,10 +6858,11 @@
      "task_recreate 0x10021f8"
     ],
     "static_site_count": 2,
+    "replayed_in": [],
     "observed_in": [
      "clu_hurryup"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -6311,6 +6874,7 @@
      "task_set_id 0x1001e90"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -6330,11 +6894,12 @@
      "task_recreate 0x1013f64"
     ],
     "static_site_count": 3,
+    "replayed_in": [],
     "observed_in": [
      "bonus",
      "gem_hurryup"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -6346,6 +6911,7 @@
      "task_set_id 0x1013c10"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -6361,6 +6927,7 @@
     ],
     "static_sites": [],
     "static_site_count": 0,
+    "replayed_in": [],
     "observed_in": [
      "tron_targets",
      "zen_rollover"
@@ -6379,11 +6946,14 @@
     ],
     "static_sites": [],
     "static_site_count": 0,
+    "replayed_in": [
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "sos_stages_4_to_8",
      "tron_targets"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -6397,6 +6967,7 @@
     ],
     "static_sites": [],
     "static_site_count": 0,
+    "replayed_in": [],
     "observed_in": [
      "flynns_arcade",
      "zen_rollover"
@@ -6417,12 +6988,13 @@
      "task_recreate 0x10121e4"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "daft_punk_multiball",
      "end_of_line_multiball",
      "end_of_line_multiball_scoring"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    },
    {
@@ -6436,6 +7008,7 @@
      "task_recreate 0x101cc58"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -6453,6 +7026,7 @@
      "task_recreate 0x101ccb4"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -6471,6 +7045,18 @@
      "task_create_unique 0x1031304"
     ],
     "static_site_count": 2,
+    "replayed_in": [
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_tilt",
+     "tilt_modes"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -6490,7 +7076,7 @@
      "tilt_modes",
      "zen_rollover"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -6506,6 +7092,16 @@
      "task_create 0x10038e4"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "clu_hurryup",
      "combos",
@@ -6530,7 +7126,7 @@
      "sos_stages_4_to_8",
      "switches_and_shots"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -6542,6 +7138,7 @@
      "task_set_id 0x1003434"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -6557,6 +7154,15 @@
      "task_create 0x100399c"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "sos_stages_4_to_8"
+    ],
     "observed_in": [
      "combos",
      "combos_eol_jackpot",
@@ -6577,7 +7183,7 @@
      "sos_stages_4_to_8",
      "switches_and_shots"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -6589,6 +7195,7 @@
      "task_set_id 0x1003958"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [],
     "tag": "code",
     "role": ""
@@ -6606,6 +7213,18 @@
      "task_recreate 0x100d6bc"
     ],
     "static_site_count": 1,
+    "replayed_in": [
+     "gi_and_tilt",
+     "match_forced_loss",
+     "match_natural",
+     "match_win",
+     "multiplayer_2p",
+     "multiplayer_3p",
+     "multiplayer_4p",
+     "replay_score",
+     "slam_tilt",
+     "tilt_modes"
+    ],
     "observed_in": [
      "bonus",
      "bonus_skip",
@@ -6625,7 +7244,7 @@
      "tilt_modes",
      "zen_rollover"
     ],
-    "tag": "observed",
+    "tag": "replay",
     "role": ""
    },
    {
@@ -6639,11 +7258,12 @@
      "task_recreate 0x102f8e8"
     ],
     "static_site_count": 1,
+    "replayed_in": [],
     "observed_in": [
      "portal_multiball",
      "portal_multiball_shots"
     ],
-    "tag": "observed",
+    "tag": "code",
     "role": ""
    }
   ]
@@ -6796,8 +7416,8 @@
      }
     },
     "address": "0x3e560",
-    "tag": "observed",
-    "evidence": "traces/tilt_modes.jsonl ev=rule (dump at t 11.75); not replayable in the code harness: run-time sizes of the rule lists at a game start; the static init sites in the same fact are code"
+    "tag": "replay",
+    "evidence": "traces/tilt_modes.jsonl ev=rule (dump at t 11.75); replay: the 85 rule objects of the 6 lists 0x3e560[list] read from RAM after a game start (dump_rules), identical to the emulator's dump (fn, mode mask, prio, cond, id)"
    }
   ],
   "lists": [

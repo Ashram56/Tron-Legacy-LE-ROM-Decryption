@@ -45,16 +45,16 @@
    "fact": "Tilt during Disc Multiball: the tilt does not drain balls; the multiball keeps running until the balls drain, then its normal end display runs (deff 52, leff 52 - which also takes GI ownership while tilted - sound 0x02c) and the end of ball follows with no bonus",
    "value": null,
    "address": "0x10076e8",
-   "tag": "observed",
-   "evidence": "traces/tilt_modes.jsonl t 63.85 tilt, 68.70 MB end, 69.83 end of ball, 71.53 ball 3; not replayable in the code harness: the harness' drain returns one ball, so the multiball's end display (deff 52) is not reached; the 10076e8 handler is to be read"
+   "tag": "replay",
+   "evidence": "traces/tilt_modes.jsonl t 63.85 tilt, 68.70 MB end, 69.83 end of ball, 71.53 ball 3; replay tilt_modes (trough model with 3 balls in play): a tilt in Disc Multiball -> events 0x66 / 0x65 / 0x67 at 55.9 s and no end of ball; when the balls drain the multiball's end display runs (deff 52, leff 52, sound 0x2c), then events 0x1e / 0x1d, audit 8 and the next ball start, with no bonus (no deff 25). missing: [] (not replayed: the handler 0x10076e8 itself)"
   },
   {
    "id": "tilt_gi",
    "fact": "GI off from the tilt until the end-of-ball task 0x2a releases the leff at the drain",
    "value": null,
    "address": "0x2ff44",
-   "tag": "observed",
-   "evidence": "traces/gi_and_tilt.jsonl t 27.85 -> 31.64; not replayable in the code harness: the GI relay write is in the IO interrupt, not run by the harness"
+   "tag": "replay",
+   "evidence": "traces/gi_and_tilt.jsonl t 27.85 -> 31.64; replay gi_and_tilt: GI off from the tilt (20.36 s) until the end-of-ball task at the drain (24.05 s, event 0x1e), on again at 24.24 s"
   },
   {
    "id": "tilt_modes_cancel",
@@ -77,8 +77,8 @@
    "fact": "Slam in attract also resets the machine",
    "value": null,
    "address": "0x23e40",
-   "tag": "observed",
-   "evidence": "traces/slam_tilt.jsonl t 54.15 -> 59.14; not replayable in the code harness: the harness' slam in attract is not scripted in a replay yet"
+   "tag": "replay",
+   "evidence": "traces/slam_tilt.jsonl t 54.15 -> 59.14; replay slam_attract: a slam with no game runs the same handler (0x23e40: events 0x55, 0x54, deff 24, sound 0x18) and the machine reaches the slam halt loop 0x10ce8 5.11 s later (the watchdog reset in the machine) (not replayed: the 311-tick count of task 0x39 itself)"
   },
   {
    "id": "slam_harness",
@@ -86,109 +86,110 @@
    "value": null,
    "address": "0x10ce8",
    "tag": "observed",
-   "evidence": "states_ref.cpp watchdog emulation; not replayable in the code harness: PinMAME has no SAM watchdog; the Unicorn harness does not need the workaround"
+   "evidence": "states_ref.cpp watchdog emulation; not replayable in the code harness: a fact about the emulator (PinMAME has no SAM watchdog and spins in 0x10ce8), not about the ROM; the Unicorn replay just stops there (slam_halt_loop)"
   }
  ],
  "observed_event_sequence": [
   {
-   "t": 14.4832,
+   "t": 7.0406,
    "event": "0x68",
    "caller": "0x24404"
   },
   {
-   "t": 14.4835,
+   "t": 7.0406,
    "event": "0x69",
    "caller": "0x24444"
   },
   {
-   "t": 16.345,
+   "t": 8.9105,
    "event": "0x68",
    "caller": "0x24404"
   },
   {
-   "t": 16.3452,
+   "t": 8.9105,
    "event": "0x69",
    "caller": "0x24444"
   },
   {
-   "t": 18.2315,
+   "t": 10.7804,
    "event": "0x66",
    "caller": "0x24490"
   },
   {
-   "t": 18.232,
+   "t": 10.7804,
    "event": "0x65",
    "caller": "0x244dc"
   },
   {
-   "t": 18.2322,
+   "t": 10.7804,
    "event": "0x67",
    "caller": "0x24510"
   },
   {
-   "t": 20.0079,
+   "t": 12.4714,
    "event": "0x1e",
    "caller": "0x207ac"
   },
   {
-   "t": 20.0079,
+   "t": 12.4714,
    "event": "0x1d",
    "caller": "0x207e8"
   },
   {
-   "t": 21.9282,
+   "t": 14.6503,
    "event": "0x1f",
    "caller": "0x209d4"
   },
   {
-   "t": 60.0822,
+   "t": 52.1621,
    "event": "0x68",
    "caller": "0x24404"
   },
   {
-   "t": 60.0825,
+   "t": 52.1621,
    "event": "0x69",
    "caller": "0x24444"
   },
   {
-   "t": 61.9425,
+   "t": 54.032,
    "event": "0x68",
    "caller": "0x24404"
   },
   {
-   "t": 61.9427,
+   "t": 54.032,
    "event": "0x69",
    "caller": "0x24444"
   },
   {
-   "t": 63.8492,
+   "t": 55.9019,
    "event": "0x66",
    "caller": "0x24490"
   },
   {
-   "t": 63.8495,
+   "t": 55.9019,
    "event": "0x65",
    "caller": "0x244dc"
   },
   {
-   "t": 63.8498,
+   "t": 55.9019,
    "event": "0x67",
    "caller": "0x24510"
   },
   {
-   "t": 69.8295,
+   "t": 63.6254,
    "event": "0x1e",
    "caller": "0x207ac"
   },
   {
-   "t": 69.8296,
+   "t": 63.6254,
    "event": "0x1d",
    "caller": "0x207e8"
   },
   {
-   "t": 71.5334,
+   "t": 63.9343,
    "event": "0x1f",
    "caller": "0x209d4"
   }
- ]
+ ],
+ "event_sequence_source": "replay of the ROM's code (replay/tilt_modes.jsonl)"
 }

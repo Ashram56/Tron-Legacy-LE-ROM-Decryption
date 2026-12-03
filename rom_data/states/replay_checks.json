@@ -119,89 +119,94 @@
   "evidence": "replay match_natural: sound 0x1e (0x100f338) right after the attract deff 1 at the game over",
   "not_checked": "the attract counter 0x3afec (4 to 6 games) that decides which game overs have it"
  },
+ "mp_rotation_observed_4p": {
+  "status": "confirmed",
+  "evidence": "replay multiplayer_4p (RAM watch 0x3817c / 0x3817d at each end of bonus): ball starts [(1, 1), (2, 1), (3, 1), (3, 1), (4, 1), (1, 2), (2, 2), (3, 2), (4, 2), (1, 3), (2, 3)] = P1 P2 P3 P3 (extra ball: deff 26 + leff 16 at 0x20724, same player and ball) P4 | P1 B2 P2 P3 P4 | P1 B3 P2 (ball_num changes when player 1 comes up)",
+  "not_checked": "P3 B3, P4 B3 and the end of game on this replay (the scenario's drains outrun the game by about one turn; the end of game is mp_end_of_game on the 3-player replay)"
+ },
+ "mp_replay_in_mp": {
+  "status": "confirmed",
+  "evidence": "replay replay_score (score poked to 60,000,000 at 0x21109e4 = player 1, the 4-player scenario pokes player 3 at 0x21109ec the same way): at the end of the ball's bonus audit 10 (0x22ec8), the knocker sound 0x19 (0x1b4e4), deff 28 (0x22cac) and leff 17 (0x22cdc)",
+  "not_checked": "the credit itself (the award type is adj 0xd; credits RAM did not change in this run) and the same award for a player of a multi-player game: the check runs per player in the same code (FUN_00022d2c), only the 1-player case is replayed"
+ },
  "mp_rotation_observed_2p": {
-  "status": "not_replayable",
-  "evidence": "the 2-player replay diverges from the PinMAME run after the extra-ball sequence (the harness' VUK handling), so the whole P1 P2 P1(extra) ... order is not reproduced; mp_events and mp_extra_ball cover the code's parts",
-  "not_checked": ""
+  "status": "confirmed",
+  "evidence": "replay multiplayer_2p (RAM watch 0x3817c / 0x3817d at each end of bonus): ball starts [(1, 1), (2, 1), (1, 2), (1, 2), (2, 2), (1, 3)] = P1 B1, P2 B1, P1 B2, P1 B2 again (extra ball: shoot_again_pending 0x37430 set at 48.8 s, cleared at 86.5 s, same player and ball, deff 26), P2 B2, P1 B3 (the scenario's marks lag one drain behind)",
+  "not_checked": "P2 B3, match and attract in the 2-player game (the replay stops after P1 B3; the end of game is mp_end_of_game on the 3-player replay)"
  },
  "sw_order": {
   "status": "confirmed",
   "evidence": "replay gi_and_tilt: 2 accepted edges with flag 0x2000: task_create at 0xea50 then, in the same tick, event 0x6c at 0xea88",
   "not_checked": "the 0x6b path (0xead4) and that the handler body runs later in the tick's task pass"
  },
- "ded_back_attract": {
-  "status": "not_replayable",
-  "evidence": "the harness has no `button back` / `plus` / `minus` mapping to the dedicated switches D21-D23 yet; the handler 0xfea8 and the mask 2 / 4 are in the code",
-  "not_checked": ""
- },
- "ded_22_23": {
-  "status": "not_replayable",
-  "evidence": "same: D22 / D23 are not scripted in the harness; the table 0x040f4074 and the handler 0xfea8 are code",
-  "not_checked": ""
- },
- "event_counts": {
-  "status": "not_replayable",
-  "evidence": "run-time sizes of the RAM hook lists after init; the static event_hook_add sites in the same fact are code",
-  "not_checked": ""
- },
- "rule_counts": {
-  "status": "not_replayable",
-  "evidence": "run-time sizes of the rule lists at a game start; the static init sites in the same fact are code",
-  "not_checked": ""
- },
  "match_force": {
-  "status": "not_replayable",
-  "evidence": "the fact is the harness' way to force the draw (pokeat at 0x1b6ac); replay_win uses the same pokeat on the code and wins, which confirms the address",
+  "status": "confirmed",
+  "evidence": "replay match_win: pokeat 0x1b6ac writes the seed 0xa7bf957a at 0x372c4 just before random(10); the LCG gives next = 0x73333333, floor(next * 10 / 2^32) = 4, and the code awards the win (sound 0x43)",
   "not_checked": ""
  },
  "match_runs": {
-  "status": "not_replayable",
-  "evidence": "a summary of the three PinMAME runs, not a rule; replay match_natural / match_win / match_forced_loss are the code's runs",
+  "status": "confirmed",
+  "evidence": "replay: match_natural loses, match_forced_loss (adj 30 = 0) loses, match_win wins, each through the same deff 38 (0x1b800)",
+  "not_checked": "the score 757,740 of the same play (not logged in the stored replay)"
+ },
+ "ded_22_23": {
+  "status": "confirmed",
+  "evidence": "replay coin_door_buttons: the dedicated switches 150 (D22 MINUS) and 151 (D23 PLUS) call 0xfc20 with mask 2 and 4, 152 (D24 SELECT) with 8, 149 (D21 BACK) with 1, all through the handler 0xfea8",
+  "not_checked": "the volume / menu effect of each mask (service code)"
+ },
+ "ded_back_attract": {
+  "status": "confirmed",
+  "evidence": "replay coin_door_buttons: BACK (mask 1) in attract, volume display not running -> audit 0x24 and deff 17",
+  "not_checked": "the credit counter itself (RAM)"
+ },
+ "slam_attract": {
+  "status": "confirmed",
+  "evidence": "replay slam_attract: a slam with no game runs the same handler (0x23e40: events 0x55, 0x54, deff 24, sound 0x18) and the machine reaches the slam halt loop 0x10ce8 5.11 s later (the watchdog reset in the machine)",
+  "not_checked": "the 311-tick count of task 0x39 itself"
+ },
+ "slam_gi_shadow": {
+  "status": "confirmed",
+  "evidence": "replay slam_attract: the GI shadow RAM 0x3c758 is 0xfe at power-up (GI on) and 0xff after the slam (GI off)",
   "not_checked": ""
+ },
+ "event_counts": {
+  "status": "confirmed",
+  "evidence": "replay: the 131 hook nodes in the lists 0x3e3a0[id] read from the RAM the ROM's init built (tools/os_scenario.py dump_events), identical to the emulator's dump",
+  "not_checked": ""
+ },
+ "rule_counts": {
+  "status": "confirmed",
+  "evidence": "replay: the 85 rule objects of the 6 lists 0x3e560[list] read from RAM after a game start (dump_rules), identical to the emulator's dump (fn, mode mask, prio, cond, id)",
+  "not_checked": ""
+ },
+ "gi_init": {
+  "status": "confirmed",
+  "evidence": "replay gi_and_tilt / slam_tilt: the shadow 0x3c758 is 0xfe right after power-up (bit 0 = 0, GI on)",
+  "not_checked": "the first write time and caller (0x7aa4) of the IO register"
+ },
+ "gi_states": {
+  "status": "confirmed",
+  "evidence": "replay: power-up on (0xfe); a tilt warning (leff 11) turns GI off for 17 ticks (the leff's sleep is 15: leff_table.csv); the tilt (leff 9) keeps it off until the end of ball at the drain (event 0x1e) and it is back on 0.20 s after; the slam (leff 12) turns it off for good (the machine halts at 0x10ce8)",
+  "not_checked": "the attract's leff 133 game-over show and the state after the watchdog reset (a fresh power-up)"
+ },
+ "tilt_gi": {
+  "status": "confirmed",
+  "evidence": "replay gi_and_tilt: GI off from the tilt (20.36 s) until the end-of-ball task at the drain (24.05 s, event 0x1e), on again at 24.24 s",
+  "not_checked": ""
+ },
+ "tilt_multiball": {
+  "status": "confirmed",
+  "evidence": "replay tilt_modes (trough model with 3 balls in play): a tilt in Disc Multiball -> events 0x66 / 0x65 / 0x67 at 55.9 s and no end of ball; when the balls drain the multiball's end display runs (deff 52, leff 52, sound 0x2c), then events 0x1e / 0x1d, audit 8 and the next ball start, with no bonus (no deff 25). missing: []",
+  "not_checked": "the handler 0x10076e8 itself"
  },
  "slam_harness": {
   "status": "not_replayable",
-  "evidence": "PinMAME has no SAM watchdog; the Unicorn harness does not need the workaround",
+  "evidence": "a fact about the emulator (PinMAME has no SAM watchdog and spins in 0x10ce8), not about the ROM; the Unicorn replay just stops there (slam_halt_loop)",
   "not_checked": ""
  },
  "ded_harness_limits": {
   "status": "not_replayable",
-  "evidence": "limits of libpinmame's keyboard handler, not the ROM",
-  "not_checked": ""
- },
- "gi_observed_transitions": {
-  "status": "not_replayable",
-  "evidence": "PinMAME's GI output changes; the replay does not run the IO interrupt that writes the GI relay, so the GI state is read from the code (gi_bit, gi_states)",
-  "not_checked": ""
- },
- "gi_states": {
-  "status": "not_replayable",
-  "evidence": "GI is written by the IO interrupt (0x133e8), which the harness does not run; the leff owners are in the code",
-  "not_checked": ""
- },
- "gi_init": {
-  "status": "not_replayable",
-  "evidence": "the power-up value 0xfe is written by 0xc914 (code); the PinMAME GI output is the emulator's",
-  "not_checked": ""
- },
- "tilt_gi": {
-  "status": "not_replayable",
-  "evidence": "the GI relay write is in the IO interrupt, not run by the harness",
-  "not_checked": ""
- },
- "tilt_multiball": {
-  "status": "not_replayable",
-  "evidence": "the harness' drain returns one ball, so the multiball's end display (deff 52) is not reached; the 10076e8 handler is to be read",
-  "not_checked": ""
- },
- "slam_attract": {
-  "status": "not_replayable",
-  "evidence": "the harness' slam in attract is not scripted in a replay yet",
-  "not_checked": ""
- },
- "tick_measured": {
-  "status": "not_replayable",
-  "evidence": "the tick is 16.000 ms in the code (64 IO ticks of 250 us, TC0 RC=5000 set at 0x13484): the measured 16.02 / 16.19 ms are the emulator's, to be replaced by the code value (the classic DMD thread owns it)",
+  "evidence": "a fact about libpinmame's keyboard handler (it rewrites switch column 0 every frame), not about the ROM",
   "not_checked": ""
  }
 }
