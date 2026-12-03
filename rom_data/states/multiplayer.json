@@ -5,8 +5,8 @@
    "fact": "Players are added by START (with credit) while the current ball number is 1 - also after the playfield is valid on ball 1; num_players 0x2110900 increments, audit 0x11, one credit taken. On ball 2 the same press does nothing (credit kept)",
    "value": null,
    "address": "0x20c5c, 0x20d14",
-   "tag": "observed",
-   "evidence": "traces/multiplayer_3p.jsonl t 19.02 (3rd player on ball 1 after valid) and t 57.70 (no 4th player on ball 2)"
+   "tag": "replay",
+   "evidence": "traces/multiplayer_3p.jsonl t 19.02 (3rd player on ball 1 after valid) and t 57.70 (no 4th player on ball 2); replay multiplayer_3p: 3 coins + START on ball 1 after the playfield is valid -> audit 17 (player added, caller 0x20cc4); the same on ball 2 -> no audit 17 (not replayed: num_players RAM 0x2110900, the credit taken)"
   },
   {
    "id": "mp_rotation",
@@ -30,47 +30,47 @@
    "value": null,
    "address": "0x3817c",
    "tag": "observed",
-   "evidence": "traces/multiplayer_2p.jsonl"
+   "evidence": "traces/multiplayer_2p.jsonl; not replayable in the code harness: the 2-player replay diverges from the PinMAME run after the extra-ball sequence (the harness' VUK handling), so the whole P1 P2 P1(extra) ... order is not reproduced; mp_events and mp_extra_ball cover the code's parts"
   },
   {
    "id": "mp_events",
    "fact": "Ball start order (0x20650): 0x12 veto -> kill tasks flag 0x80 -> first = (ball == 1 and not flag 9) -> reset class-4 flags -> ... -> if first: event 0x26 (per-player init, ONLY on that player's first ball) -> 0x11 (every ball) -> 0x27 -> if shoot again: deff 26 + leff 16 (arg = player) -> deff 19 score display -> 0x13",
    "value": null,
    "address": "0x20650-0x20760",
-   "tag": "observed",
-   "evidence": "traces/multiplayer_2p.jsonl ev=event ids 18, 38, 17, 39, 19"
+   "tag": "replay",
+   "evidence": "traces/multiplayer_2p.jsonl ev=event ids 18, 38, 17, 39, 19; replay multiplayer_3p: 9 ball starts (3 players x 3 balls), each 0x12 then 0x11 (callers 0x20660, 0x206f8), event 0x26 (0x206ec) only on each player's first ball (3 times) (not replayed: the flags reset between 0x12 and 0x26 (RAM))"
   },
   {
    "id": "mp_player_up_media",
    "fact": "There is no dedicated 'PLAYER n UP' display effect: the score display (deff 19) shows the current player and the ball-start music call 0x01a plays for every ball. deff 104 'ARCADE IS LIT' (leff 115, sound 0x0df) appears at a player's first ball because the per-player arcade flag goes 0 -> 1 there; it is not a player-up screen. Shoot again shows deff 26 + leff 16 + sound 0x11b",
    "value": null,
    "address": "0x20650, 0x100de10",
-   "tag": "observed",
-   "evidence": "traces/multiplayer_2p.jsonl, multiplayer_4p.jsonl"
+   "tag": "replay",
+   "evidence": "traces/multiplayer_2p.jsonl, multiplayer_4p.jsonl; replay multiplayer_3p: no dedicated PLAYER UP effect; the score display (deff 19) and the ball music 0x1a (0x19968) come at the ball starts (9 times); deff 104 ARCADE IS LIT (0x100de10) only on each player's first ball (3 times, with event 0x26) (not replayed: leff 115 and sound 0xdf at the same moment (logged, not asserted))"
   },
   {
    "id": "mp_extra_ball",
    "fact": "Extra ball in multi-player: collected EB sets shoot_again_pending 0x37430 and eb_collected[p]; at that player's drain the bonus runs, then the same player gets a new ball on the SAME ball number (deff 26 SHOOT AGAIN); after it drains play passes to the next player normally",
    "value": null,
    "address": "0x1a27c, 0x37430",
-   "tag": "observed",
-   "evidence": "traces/multiplayer_2p.jsonl t 56.18 -> 66.75 -> 83.00"
+   "tag": "replay",
+   "evidence": "traces/multiplayer_2p.jsonl t 56.18 -> 66.75 -> 83.00; replay multiplayer_2p: the extra ball collected at the VUK -> audit 9; a ball start (events 0x12, 0x11 at 0x20660 / 0x206f8) shows deff 26 SHOOT AGAIN (0x20724) with leff 16 and no event 0x26 (not a player's first ball) (not replayed: the same ball number and the next player after it (RAM 0x3817c / 0x37430))"
   },
   {
    "id": "mp_tilt_in_mp",
    "fact": "A tilt ends only the tilting player's ball: no bonus, warnings reset at the next ball start, the next player is up",
    "value": null,
    "address": "0x2444c",
-   "tag": "observed",
-   "evidence": "traces/multiplayer_3p.jsonl t 34.97 -> 38.67 (P2 tilts, P3 up)"
+   "tag": "replay",
+   "evidence": "traces/multiplayer_3p.jsonl t 34.97 -> 38.67 (P2 tilts, P3 up); replay multiplayer_3p: P2 tilts (3 bobs) -> events 0x66, audit 42, deff 21; drain -> audit 8, no deff 25, next ball start with event 0x26 (P3 up). missing: [] (not replayed: tilt warnings reset (RAM))"
   },
   {
    "id": "mp_end_of_game",
    "fact": "End of game after the last player's last bonus: per-player audit 46 (one per player) and 32 -> sound 0x039 -> high-score check: deff 31 then initials entry deff 32 per qualifying player (START presses, sound 0x035; after the last letter audit 16, sound 0x036, deff 33, high-score credit award + knocker 0x019) -> match deff 38 (game state 152, music 0x01c) -> attract deff 1, leff 1, then game-over music 0x01d with leff 133",
    "value": null,
    "address": "0x20a64, 0x1ad4c, 0x1b660, 0x100f29c",
-   "tag": "observed",
-   "evidence": "traces/multiplayer_4p.jsonl t 140-171"
+   "tag": "replay",
+   "evidence": "traces/multiplayer_4p.jsonl t 140-171; replay multiplayer_3p: end of the last ball -> deff 25 bonus, then audit 46 x3 and audit 19 x3 (one per player), then deff 38 (match) and attract deff 1 (not replayed: sound 0x039, the high-score check (deff 31 / 32) and initials entry: the scores are too low in this scenario)"
   },
   {
    "id": "mp_replay_in_mp",
@@ -85,8 +85,8 @@
    "fact": "Speech 0x01e plays at some game overs (attract countdown 0x3afec, random 4-6 games)",
    "value": null,
    "address": "0x100f29c",
-   "tag": "observed",
-   "evidence": "match_natural / multiplayer_2p: 0x01e after deff 1"
+   "tag": "replay",
+   "evidence": "match_natural / multiplayer_2p: 0x01e after deff 1; replay match_natural: sound 0x1e (0x100f338) right after the attract deff 1 at the game over (not replayed: the attract counter 0x3afec (4 to 6 games) that decides which game overs have it)"
   },
   {
    "id": "flags_block",

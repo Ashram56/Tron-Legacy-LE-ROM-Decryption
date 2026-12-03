@@ -29,7 +29,7 @@
    },
    "address": "0x37364",
    "tag": "observed",
-   "evidence": "traces/gi_and_tilt.jsonl ev=tick (every 62 passes); game_flow.md quotes 16.26 ms"
+   "evidence": "traces/gi_and_tilt.jsonl ev=tick (every 62 passes); game_flow.md quotes 16.26 ms; not replayable in the code harness: the tick is 16.000 ms in the code (64 IO ticks of 250 us, TC0 RC=5000 set at 0x13484): the measured 16.02 / 16.19 ms are the emulator's, to be replaced by the code value (the classic DMD thread owns it)"
   },
   {
    "id": "tick_seconds",
@@ -112,7 +112,7 @@
     },
     "address": "0x3e3a0",
     "tag": "observed",
-    "evidence": "traces/tilt_modes.jsonl ev=event_hook (dump after start)"
+    "evidence": "traces/tilt_modes.jsonl ev=event_hook (dump after start); not replayable in the code harness: run-time sizes of the RAM hook lists after init; the static event_hook_add sites in the same fact are code"
    }
   ],
   "events": [
@@ -6670,8 +6670,8 @@
    "fact": "Order per accepted edge: (1) task_create(desc+0x14 task id, desc handler, desc+0xc flags, 0x300) with the switch number at task+0x30 and desc+4 at +0x34 - the task is only queued; (2) synchronous event_post 0x6c if desc flag 0x2000 (instant / force switch) or 0x6b if flag 0x1000 (counting switch) - the valid-playfield logic hooks these; (3) the handler task body runs later in the same tick's task pass. So event hooks for 0x6b/0x6c always run BEFORE the switch handler",
    "value": null,
    "address": "0xe85c, 0xea88 (0x6c), 0xead4 (0x6b)",
-   "tag": "observed",
-   "evidence": "traces/tilt_modes.jsonl: event 0x6c caller 0xea88 logged before the handler effects"
+   "tag": "replay",
+   "evidence": "traces/tilt_modes.jsonl: event 0x6c caller 0xea88 logged before the handler effects; replay gi_and_tilt: 2 accepted edges with flag 0x2000: task_create at 0xea50 then, in the same tick, event 0x6c at 0xea88 (not replayed: the 0x6b path (0xead4) and that the handler body runs later in the tick's task pass)"
   },
   {
    "id": "sw_matrix_table",
@@ -6797,7 +6797,7 @@
     },
     "address": "0x3e560",
     "tag": "observed",
-    "evidence": "traces/tilt_modes.jsonl ev=rule (dump at t 11.75)"
+    "evidence": "traces/tilt_modes.jsonl ev=rule (dump at t 11.75); not replayable in the code harness: run-time sizes of the rule lists at a game start; the static init sites in the same fact are code"
    }
   ],
   "lists": [

@@ -129,7 +129,7 @@
    },
    "address": "0xc914",
    "tag": "observed",
-   "evidence": "traces/gi_and_tilt.jsonl ev=gi_write init=1"
+   "evidence": "traces/gi_and_tilt.jsonl ev=gi_write init=1; not replayable in the code harness: the power-up value 0xfe is written by 0xc914 (code); the PinMAME GI output is the emulator's"
   },
   {
    "id": "gi_set_clear",
@@ -161,7 +161,7 @@
    },
    "address": "0x2ffa4, 0x2ff44, 0x2fefc",
    "tag": "observed",
-   "evidence": "traces/gi_and_tilt, slam_tilt, multiplayer_4p (leff 133)"
+   "evidence": "traces/gi_and_tilt, slam_tilt, multiplayer_4p (leff 133); not replayable in the code harness: GI is written by the IO interrupt (0x133e8), which the harness does not run; the leff owners are in the code"
   },
   {
    "id": "gi_call_sites",
@@ -677,7 +677,7 @@
    },
    "address": "PinmameGetChangedGIs",
    "tag": "observed",
-   "evidence": "traces/*.jsonl ev=gi_out"
+   "evidence": "traces/*.jsonl ev=gi_out; not replayable in the code harness: PinMAME's GI output changes; the replay does not run the IO interrupt that writes the GI relay, so the GI state is read from the code (gi_bit, gi_states)"
   },
   {
    "id": "gi_doc_note",
@@ -713,7 +713,7 @@
    },
    "address": "0x040f4074, 0xfea8, 0xfc20",
    "tag": "observed",
-   "evidence": "traces/coin_door_buttons.jsonl ev=call name=coin_door_key"
+   "evidence": "traces/coin_door_buttons.jsonl ev=call name=coin_door_key; not replayable in the code harness: same: D22 / D23 are not scripted in the harness; the table 0x040f4074 and the handler 0xfea8 are code"
   },
   {
    "id": "ded_back_attract",
@@ -721,7 +721,7 @@
    "value": null,
    "address": "0xfea8",
    "tag": "observed",
-   "evidence": "traces/coin_door_buttons.jsonl credits 0 -> 1"
+   "evidence": "traces/coin_door_buttons.jsonl credits 0 -> 1; not replayable in the code harness: the harness has no `button back` / `plus` / `minus` mapping to the dedicated switches D21-D23 yet; the handler 0xfea8 and the mask 2 / 4 are in the code"
   },
   {
    "id": "ded_harness_limits",
@@ -729,7 +729,7 @@
    "value": null,
    "address": "harness",
    "tag": "observed",
-   "evidence": "states_ref dsw command"
+   "evidence": "states_ref dsw command; not replayable in the code harness: limits of libpinmame's keyboard handler, not the ROM"
   }
  ]
 }

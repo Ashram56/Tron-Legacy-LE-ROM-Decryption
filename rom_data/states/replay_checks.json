@@ -1,0 +1,207 @@
+{
+ "tilt_warning": {
+  "status": "confirmed",
+  "evidence": "replay gi_and_tilt: bob -> event 0x68, deff 23, leff 11, sound 0x16, event 0x69, sound 0x3d 0.55 s later; two bobs 0.5 s apart -> 1 warning. missing: []",
+  "not_checked": "warnings counter RAM 0x3d4f8, the 62-tick debounce length (only that a second bob 0.5 s later is ignored)"
+ },
+ "tilt_tilt": {
+  "status": "confirmed",
+  "evidence": "replay gi_and_tilt: third bob -> events 0x66, 0x65, 0x67 in order, audit 42, deff 21, leff 9, sound 0x17, sound 0x3e later. missing: []",
+  "not_checked": "gf_state |= 0x200 and class-8 flag reset (RAM, not logged)"
+ },
+ "tilt_ball_save": {
+  "status": "confirmed",
+  "evidence": "replay gi_and_tilt (3 bobs inside the 5 s ball save, then drain): events 0x1e, 0x1d, audit 8, no deff 20 BALL SAVED, no deff 25 bonus. missing: []",
+  "not_checked": "next ball starts normally"
+ },
+ "tilt_no_bonus": {
+  "status": "confirmed",
+  "evidence": "replay gi_and_tilt: no deff 25 after the tilted drain",
+  "not_checked": "ball start clears 0x200 and the warnings (RAM)"
+ },
+ "slam": {
+  "status": "confirmed",
+  "evidence": "replay slam_tilt: slam -> events 0x55 then 0x54, deff 24, leff 12, sound 0x18. missing: []",
+  "not_checked": "gf_state bits, the 311-tick reset delay"
+ },
+ "match_display": {
+  "status": "confirmed",
+  "evidence": "replay match_natural / match_win: deff 38 at audit 19; music 0x1c then 0x41, 0x3f, 0x40, 0x42 (same on a loss and a win); a win adds 0x43 with the award and 0x45 1.62 s later",
+  "not_checked": "winner mask +0x30 and number +0x34 passed to deff 38 (RAM)"
+ },
+ "match_award": {
+  "status": "confirmed",
+  "evidence": "replay match_win: adj 29 = 0 (factory) -> audit 15 and the knocker sound 0x19 at the award (0x1b930 / 0x1b4e4); none on a loss",
+  "not_checked": "adj 29 = 1 (ticket) and 2 (nothing); the credit counter itself (RAM)"
+ },
+ "match_timing": {
+  "status": "confirmed",
+  "evidence": "replay: deff 38 runs 388 OS ticks on a loss and 488 on a win, then attract deff 1 (the harness converts ticks to seconds at 16.26 ms; the code's tick is 16.0 ms: 6.21 s and 7.81 s)",
+  "not_checked": ""
+ },
+ "mp_add_players": {
+  "status": "confirmed",
+  "evidence": "replay multiplayer_3p: 3 coins + START on ball 1 after the playfield is valid -> audit 17 (player added, caller 0x20cc4); the same on ball 2 -> no audit 17",
+  "not_checked": "num_players RAM 0x2110900, the credit taken"
+ },
+ "mp_events": {
+  "status": "confirmed",
+  "evidence": "replay multiplayer_3p: 9 ball starts (3 players x 3 balls), each 0x12 then 0x11 (callers 0x20660, 0x206f8), event 0x26 (0x206ec) only on each player's first ball (3 times)",
+  "not_checked": "the flags reset between 0x12 and 0x26 (RAM)"
+ },
+ "mp_tilt_in_mp": {
+  "status": "confirmed",
+  "evidence": "replay multiplayer_3p: P2 tilts (3 bobs) -> events 0x66, audit 42, deff 21; drain -> audit 8, no deff 25, next ball start with event 0x26 (P3 up). missing: []",
+  "not_checked": "tilt warnings reset (RAM)"
+ },
+ "mp_end_of_game": {
+  "status": "confirmed",
+  "evidence": "replay multiplayer_3p: end of the last ball -> deff 25 bonus, then audit 46 x3 and audit 19 x3 (one per player), then deff 38 (match) and attract deff 1",
+  "not_checked": "sound 0x039, the high-score check (deff 31 / 32) and initials entry: the scores are too low in this scenario"
+ },
+ "sos_poke": {
+  "status": "confirmed",
+  "evidence": "replay sos_stages_4_to_8: with the items poked, stages 0-3 pay their one-time skip bonus 1 M, 2 M, 3 M, 4 M (score_add at 0x102712c, deff 115)",
+  "not_checked": "the poked RAM bytes themselves"
+ },
+ "sos_stage4": {
+  "status": "confirmed",
+  "evidence": "replay: 1 awards of 500,000 with deff 120 (0x102569c)",
+  "not_checked": "the shot masks (RAM)"
+ },
+ "sos_stage5": {
+  "status": "confirmed",
+  "evidence": "replay: 6 awards of 600,000 with deff 121 (0x102598c)",
+  "not_checked": "the shot masks (RAM)"
+ },
+ "sos_stage7": {
+  "status": "confirmed",
+  "evidence": "replay: 6 awards of 800,000 with deff 123 (0x1025fd0)",
+  "not_checked": "the shot masks (RAM)"
+ },
+ "sos_stage8": {
+  "status": "confirmed",
+  "evidence": "replay: 4 awards of 900,000 with deff 124 (0x1026278)",
+  "not_checked": "the shot masks (RAM)"
+ },
+ "sos_stage6": {
+  "status": "confirmed",
+  "evidence": "replay: 6 awards of 700,000 with deff 122 (0x1025d14): the stage keeps adding shots after the first three",
+  "not_checked": "the chain table 0x040d3748 itself"
+ },
+ "sos_stage6_doc": {
+  "status": "confirmed",
+  "evidence": "replay: the stage needs 6 shots, not the 3 of the start mask 0xc8000: the chain adds more",
+  "not_checked": ""
+ },
+ "sos_complete": {
+  "status": "confirmed",
+  "evidence": "replay: the 4th TRON award -> flag 54 set (0x102643c), audit 121, deff 126 TOTAL a second later (0x100f86c)",
+  "not_checked": "flag 52 cleared and task 0x56 (not logged)"
+ },
+ "sos_after": {
+  "status": "confirmed",
+  "evidence": "replay: after completion a drain runs the normal bonus (audit 8, deff 25)",
+  "not_checked": ""
+ },
+ "mp_extra_ball": {
+  "status": "confirmed",
+  "evidence": "replay multiplayer_2p: the extra ball collected at the VUK -> audit 9; a ball start (events 0x12, 0x11 at 0x20660 / 0x206f8) shows deff 26 SHOOT AGAIN (0x20724) with leff 16 and no event 0x26 (not a player's first ball)",
+  "not_checked": "the same ball number and the next player after it (RAM 0x3817c / 0x37430)"
+ },
+ "mp_player_up_media": {
+  "status": "confirmed",
+  "evidence": "replay multiplayer_3p: no dedicated PLAYER UP effect; the score display (deff 19) and the ball music 0x1a (0x19968) come at the ball starts (9 times); deff 104 ARCADE IS LIT (0x100de10) only on each player's first ball (3 times, with event 0x26)",
+  "not_checked": "leff 115 and sound 0xdf at the same moment (logged, not asserted)"
+ },
+ "mp_game_over_speech": {
+  "status": "confirmed",
+  "evidence": "replay match_natural: sound 0x1e (0x100f338) right after the attract deff 1 at the game over",
+  "not_checked": "the attract counter 0x3afec (4 to 6 games) that decides which game overs have it"
+ },
+ "mp_rotation_observed_2p": {
+  "status": "not_replayable",
+  "evidence": "the 2-player replay diverges from the PinMAME run after the extra-ball sequence (the harness' VUK handling), so the whole P1 P2 P1(extra) ... order is not reproduced; mp_events and mp_extra_ball cover the code's parts",
+  "not_checked": ""
+ },
+ "sw_order": {
+  "status": "confirmed",
+  "evidence": "replay gi_and_tilt: 2 accepted edges with flag 0x2000: task_create at 0xea50 then, in the same tick, event 0x6c at 0xea88",
+  "not_checked": "the 0x6b path (0xead4) and that the handler body runs later in the tick's task pass"
+ },
+ "ded_back_attract": {
+  "status": "not_replayable",
+  "evidence": "the harness has no `button back` / `plus` / `minus` mapping to the dedicated switches D21-D23 yet; the handler 0xfea8 and the mask 2 / 4 are in the code",
+  "not_checked": ""
+ },
+ "ded_22_23": {
+  "status": "not_replayable",
+  "evidence": "same: D22 / D23 are not scripted in the harness; the table 0x040f4074 and the handler 0xfea8 are code",
+  "not_checked": ""
+ },
+ "event_counts": {
+  "status": "not_replayable",
+  "evidence": "run-time sizes of the RAM hook lists after init; the static event_hook_add sites in the same fact are code",
+  "not_checked": ""
+ },
+ "rule_counts": {
+  "status": "not_replayable",
+  "evidence": "run-time sizes of the rule lists at a game start; the static init sites in the same fact are code",
+  "not_checked": ""
+ },
+ "match_force": {
+  "status": "not_replayable",
+  "evidence": "the fact is the harness' way to force the draw (pokeat at 0x1b6ac); replay_win uses the same pokeat on the code and wins, which confirms the address",
+  "not_checked": ""
+ },
+ "match_runs": {
+  "status": "not_replayable",
+  "evidence": "a summary of the three PinMAME runs, not a rule; replay match_natural / match_win / match_forced_loss are the code's runs",
+  "not_checked": ""
+ },
+ "slam_harness": {
+  "status": "not_replayable",
+  "evidence": "PinMAME has no SAM watchdog; the Unicorn harness does not need the workaround",
+  "not_checked": ""
+ },
+ "ded_harness_limits": {
+  "status": "not_replayable",
+  "evidence": "limits of libpinmame's keyboard handler, not the ROM",
+  "not_checked": ""
+ },
+ "gi_observed_transitions": {
+  "status": "not_replayable",
+  "evidence": "PinMAME's GI output changes; the replay does not run the IO interrupt that writes the GI relay, so the GI state is read from the code (gi_bit, gi_states)",
+  "not_checked": ""
+ },
+ "gi_states": {
+  "status": "not_replayable",
+  "evidence": "GI is written by the IO interrupt (0x133e8), which the harness does not run; the leff owners are in the code",
+  "not_checked": ""
+ },
+ "gi_init": {
+  "status": "not_replayable",
+  "evidence": "the power-up value 0xfe is written by 0xc914 (code); the PinMAME GI output is the emulator's",
+  "not_checked": ""
+ },
+ "tilt_gi": {
+  "status": "not_replayable",
+  "evidence": "the GI relay write is in the IO interrupt, not run by the harness",
+  "not_checked": ""
+ },
+ "tilt_multiball": {
+  "status": "not_replayable",
+  "evidence": "the harness' drain returns one ball, so the multiball's end display (deff 52) is not reached; the 10076e8 handler is to be read",
+  "not_checked": ""
+ },
+ "slam_attract": {
+  "status": "not_replayable",
+  "evidence": "the harness' slam in attract is not scripted in a replay yet",
+  "not_checked": ""
+ },
+ "tick_measured": {
+  "status": "not_replayable",
+  "evidence": "the tick is 16.000 ms in the code (64 IO ticks of 250 us, TC0 RC=5000 set at 0x13484): the measured 16.02 / 16.19 ms are the emulator's, to be replaced by the code value (the classic DMD thread owns it)",
+  "not_checked": ""
+ }
+}

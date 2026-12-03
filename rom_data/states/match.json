@@ -53,24 +53,24 @@
    "fact": "deff 38 gets the winner mask (+0x30) and the number (+0x34); music 0x01c at start, sfx 0x041, 0x03f, 0x040, 0x042 (identical in win and loss); a win adds 0x043 when the award is given and 0x045 1.6 s later",
    "value": null,
    "address": "0x1b7f0-0x1b80c",
-   "tag": "observed",
-   "evidence": "traces/match_win.jsonl vs match_natural.jsonl"
+   "tag": "replay",
+   "evidence": "traces/match_win.jsonl vs match_natural.jsonl; replay match_natural / match_win: deff 38 at audit 19; music 0x1c then 0x41, 0x3f, 0x40, 0x42 (same on a loss and a win); a win adds 0x43 with the award and 0x45 1.62 s later (not replayed: winner mask +0x30 and number +0x34 passed to deff 38 (RAM))"
   },
   {
    "id": "match_award",
    "fact": "After the deff, per winner every 31 ticks (0x1b954 -> match_award 0x1b86c): adj 29 MATCH AWARD 0 -> credit 0x4cf0(0x36f66) + knocker 0x1b370(1,1) (sound 0x019); 1 -> ticket 0x100f8; 2 -> nothing. Audit 0xf",
    "value": null,
    "address": "0x1b86c",
-   "tag": "observed",
-   "evidence": "traces/match_win.jsonl t 37.86 audit 15, credits 0 -> 1, sound 0x019"
+   "tag": "replay",
+   "evidence": "traces/match_win.jsonl t 37.86 audit 15, credits 0 -> 1, sound 0x019; replay match_win: adj 29 = 0 (factory) -> audit 15 and the knocker sound 0x19 at the award (0x1b930 / 0x1b4e4); none on a loss (not replayed: adj 29 = 1 (ticket) and 2 (nothing); the credit counter itself (RAM))"
   },
   {
    "id": "match_timing",
    "fact": "deff 38 lasts 6.24 s on a loss and 7.84 s on a win, then attract deff 1",
    "value": null,
    "address": "",
-   "tag": "observed",
-   "evidence": "match_natural 33.67 -> 39.91; match_win 33.67 -> 41.51"
+   "tag": "replay",
+   "evidence": "match_natural 33.67 -> 39.91; match_win 33.67 -> 41.51; replay: deff 38 runs 388 OS ticks on a loss and 488 on a win, then attract deff 1 (the harness converts ticks to seconds at 16.26 ms; the code's tick is 16.0 ms: 6.21 s and 7.81 s)"
   },
   {
    "id": "match_force",
@@ -81,7 +81,7 @@
    },
    "address": "0x372c4",
    "tag": "observed",
-   "evidence": "traces/match_win.txt"
+   "evidence": "traces/match_win.txt; not replayable in the code harness: the fact is the harness' way to force the draw (pokeat at 0x1b6ac); replay_win uses the same pokeat on the code and wins, which confirms the address"
   },
   {
    "id": "match_runs",
@@ -111,7 +111,7 @@
    },
    "address": "0x1b660",
    "tag": "observed",
-   "evidence": "traces/match_natural|match_win|match_forced_loss.jsonl"
+   "evidence": "traces/match_natural|match_win|match_forced_loss.jsonl; not replayable in the code harness: a summary of the three PinMAME runs, not a rule; replay match_natural / match_win / match_forced_loss are the code's runs"
   }
  ]
 }

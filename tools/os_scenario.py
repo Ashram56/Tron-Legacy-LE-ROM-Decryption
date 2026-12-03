@@ -25,6 +25,7 @@ CALLS = {
     0x0101b824: "tube_show_start", 0x0101baac: "tube_show_stop", 0x19648: "rules_refresh_request",
     0x0100f164: "FUN_0100f164", 0x2340c: "score_add", 0xb624: "task_create", 0x6970: "coil_pulse",
     0x65d8: "game_flag_set", 0x6588: "game_flag_clear", 0x20afc: "game_start",
+    0x79ec: "event_post",             # r0 = event id
     0x2b60: "coil_queue_pulse",       # FUN_00002b60(coil, ms, sync): the ball devices' kicks (trough up-kicker = coil 1, kick fn 0x0101bbc0)
 }
 
@@ -35,6 +36,16 @@ def run(script, out, stop=None):
     m.stub(0x6180, lambda mm: 0)
     m.hooks.append(lambda mm: mm.write32(0x37264, max(0, mm.read32(0x37264) - 1)))
     log = m.trace(CALLS)
+    adj = {}                                      # `adj N V` lines of the script: adj_get (0xe90) answers V for adjustment N
+
+    def adj_hook(mu, address, size, ud):
+        from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_LR, UC_ARM_REG_PC
+        n = mu.reg_read(UC_ARM_REG_R0) & 0xffff
+        if n in adj:
+            mu.reg_write(UC_ARM_REG_R0, adj[n])
+            mu.reg_write(UC_ARM_REG_PC, mu.reg_read(UC_ARM_REG_LR))
+    from unicorn import UC_HOOK_CODE
+    m.mu.hook_add(UC_HOOK_CODE, adj_hook, begin=0xe90, end=0xe90)
     seen = {}
 
     def coil_pending(mm):
@@ -95,18 +106,29 @@ def run(script, out, stop=None):
                 pulse(16, 10)
                 if i < players - 1:
                     m.tick(max(1, round(0.93 / TICK) - 11))
+        elif cmd == "adj":
+            n, v = arg.split()[:2]
+            adj[int(n)] = int(v)
+        elif cmd == "pokeat":                     # pokeat PC ADDR VALUE SIZE: write VALUE (decimal) at ADDR each time PC is reached
+            pc, a, v, sz = arg.split()[:4]
+            def poke_hook(mu, address, size, ud, a=int(a, 16), v=int(v), sz=int(sz)):
+                mu.mem_write(a, (v & ((1 << (8 * sz)) - 1)).to_bytes(sz, "little"))
+            m.mu.hook_add(UC_HOOK_CODE, poke_hook, begin=int(pc, 16), end=int(pc, 16))
         elif cmd == "wait":
             advance(float(arg))
         elif cmd == "mark":
             marks.append((m.ticks, arg))
             log.append((m.ticks, "mark:" + arg, 0, 0, 0, 0, 0))
         elif cmd == "poke":
-            a, v = arg.split()
-            m.mu.mem_write(int(a, 16), bytes([int(v, 16) & 0xff]))
+            parts = arg.split()
+            if len(parts) == 3:                   # poke ADDR VALUE SIZE: VALUE decimal, SIZE bytes little endian (the score of the 4-player scenario)
+                m.mu.mem_write(int(parts[0], 16), (int(parts[1]) & ((1 << (8 * int(parts[2]))) - 1)).to_bytes(int(parts[2]), "little"))
+            else:
+                m.mu.mem_write(int(parts[0], 16), bytes([int(parts[1], 16) & 0xff]))
         elif cmd == "button":                     # button start 150 / button coin 150: the switch held for that many ms (start = 16, coin = 129 as in `start`)
             name, _, ms = arg.partition(" ")
-            if name in ("start", "coin"):
-                pulse({"start": 16, "coin": 129}[name], max(1, round(float(ms or 150) / 1000 / TICK)))
+            if name in ("start", "coin", "tilt", "slam"):      # tilt bob = dedicated D17 (switch 145), slam = D18 (146)
+                pulse({"start": 16, "coin": 129, "tilt": 145, "slam": 146}[name], max(1, round(float(ms or 150) / 1000 / TICK)))
         elif cmd == "hit":
             held.discard(int(arg))
             pulse(int(arg))

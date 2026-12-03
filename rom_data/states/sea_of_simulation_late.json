@@ -5,8 +5,8 @@
    "fact": "Reached with pokes on player 1: all 9 item lit bytes = 1 and items 0-3 collected (0x2111694 + 0x10*i, byte 0 lit, byte 1 collected), then VUK. Stages 0-3 are skipped and each pays its one-time (k+1) M skip bonus (deff 115, sound 0x109) - the 3 M and 4 M were still being paid after stage 4 was already complete",
    "value": null,
    "address": "0x2111694",
-   "tag": "observed",
-   "evidence": "traces/sos_stages_4_to_8.jsonl t 15.02 - 34.74"
+   "tag": "replay",
+   "evidence": "traces/sos_stages_4_to_8.jsonl t 15.02 - 34.74; replay sos_stages_4_to_8: with the items poked, stages 0-3 pay their one-time skip bonus 1 M, 2 M, 3 M, 4 M (score_add at 0x102712c, deff 115) (not replayed: the poked RAM bytes themselves)"
   },
   {
    "id": "sos_stage4",
@@ -17,8 +17,8 @@
     "deff": 120
    },
    "address": "0x1025458, 0x102564c",
-   "tag": "observed",
-   "evidence": "t 31.44"
+   "tag": "replay",
+   "evidence": "t 31.44; replay: 1 awards of 500,000 with deff 120 (0x102569c) (not replayed: the shot masks (RAM))"
   },
   {
    "id": "sos_stage5",
@@ -29,8 +29,8 @@
     "deff": 121
    },
    "address": "0x1025720, 0x10258f0, 0x1025a0c",
-   "tag": "observed",
-   "evidence": "t 36.61 - 48.08"
+   "tag": "replay",
+   "evidence": "t 36.61 - 48.08; replay: 6 awards of 600,000 with deff 121 (0x102598c) (not replayed: the shot masks (RAM))"
   },
   {
    "id": "sos_stage6",
@@ -79,16 +79,16 @@
     ]
    },
    "address": "0x1025a74, 0x1025c50, 0x040d3748",
-   "tag": "observed",
-   "evidence": "t 53.17 - 64.59 (46, 34, 37, 39, 44, 43)"
+   "tag": "replay",
+   "evidence": "t 53.17 - 64.59 (46, 34, 37, 39, 44, 43); replay: 6 awards of 700,000 with deff 122 (0x1025d14): the stage keeps adding shots after the first three (not replayed: the chain table 0x040d3748 itself)"
   },
   {
    "id": "sos_stage6_doc",
    "fact": "sea_of_simulation.md lists stage 6 as 'right orbit, right ramp, left ramp (0xc8000), chained': true for the start mask, but the chain adds right inner loop, left orbit and left inner loop, so 3 shots are not enough (first run of this scenario stalled at mask 0x34000)",
    "value": null,
    "address": "0x1025c50",
-   "tag": "observed",
-   "evidence": "contradiction / clarification"
+   "tag": "replay",
+   "evidence": "contradiction / clarification; replay: the stage needs 6 shots, not the 3 of the start mask 0xc8000: the chain adds more"
   },
   {
    "id": "sos_stage7",
@@ -99,8 +99,8 @@
     "deff": 123
    },
    "address": "0x1025df8, 0x1025f64",
-   "tag": "observed",
-   "evidence": "t 69.75 - 76.64"
+   "tag": "replay",
+   "evidence": "t 69.75 - 76.64; replay: 6 awards of 800,000 with deff 123 (0x1025fd0) (not replayed: the shot masks (RAM))"
   },
   {
    "id": "sos_stage8",
@@ -111,8 +111,8 @@
     "deff": 124
    },
    "address": "0x1026058, 0x1026228",
-   "tag": "observed",
-   "evidence": "t 81.81 - 85.97"
+   "tag": "replay",
+   "evidence": "t 81.81 - 85.97; replay: 4 awards of 900,000 with deff 124 (0x1026278) (not replayed: the shot masks (RAM))"
   },
   {
    "id": "sos_complete",
@@ -122,8 +122,8 @@
     "sound": "0x115"
    },
    "address": "0x1026430, 0x1026754, 0x1026714",
-   "tag": "observed",
-   "evidence": "t 85.97 flag 54 set, flag 52 clear; 88.25 deff 126"
+   "tag": "replay",
+   "evidence": "t 85.97 flag 54 set, flag 52 clear; 88.25 deff 126; replay: the 4th TRON award -> flag 54 set (0x102643c), audit 121, deff 126 TOTAL a second later (0x100f86c) (not replayed: flag 52 cleared and task 0x56 (not logged))"
   },
   {
    "id": "sos_complete_doc",
@@ -138,8 +138,8 @@
    "fact": "After completion the ball stays in normal play; the drain shows bonus as usual",
    "value": null,
    "address": "",
-   "tag": "observed",
-   "evidence": "t 94.1 drain"
+   "tag": "replay",
+   "evidence": "t 94.1 drain; replay: after completion a drain runs the normal bonus (audit 8, deff 25)"
   }
  ],
  "observed": [

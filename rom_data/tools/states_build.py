@@ -35,8 +35,27 @@ def hx(v):
     return None if v is None else "0x%x" % v
 
 
+def _replay_checks():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "states", "replay_checks.json")
+    return json.load(open(p)) if os.path.exists(p) else {}
+
+
+REPLAY = _replay_checks()
+
+
 def F(fid, fact, value, address, tag, evidence=""):
-    assert tag in ("observed", "code", "inferred"), tag
+    """A fact. An `observed` fact (read from a PinMAME trace) whose replay in the ROM's own code (tools/states_replay_check.py) confirmed it is
+    tagged `replay`: the code is the source, the trace only agrees. A failed or missing replay keeps `observed`."""
+    assert tag in ("observed", "code", "inferred", "replay"), tag
+    r = REPLAY.get(fid)
+    if tag == "observed" and r:
+        if r["status"] == "confirmed":
+            tag = "replay"
+            evidence = (evidence + "; " if evidence else "") + r["evidence"] + (f" (not replayed: {r['not_checked']})" if r.get("not_checked") else "")
+        elif r["status"] == "not_replayable":
+            evidence = (evidence + "; " if evidence else "") + "not replayable in the code harness: " + r["evidence"]
+        else:
+            evidence = (evidence + "; " if evidence else "") + "REPLAY MISMATCH: " + r["evidence"]
     return {"id": fid, "fact": fact, "value": value, "address": address, "tag": tag, "evidence": evidence}
 
 
