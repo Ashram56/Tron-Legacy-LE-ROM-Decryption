@@ -1,0 +1,212 @@
+{
+ "tilt_warning": {
+  "status": "confirmed",
+  "evidence": "replay gi_and_tilt: bob -> event 0x68, deff 23, leff 11, sound 0x16, event 0x69, sound 0x3d 0.55 s later; two bobs 0.5 s apart -> 1 warning. missing: []",
+  "not_checked": "warnings counter RAM 0x3d4f8, the 62-tick debounce length (only that a second bob 0.5 s later is ignored)"
+ },
+ "tilt_tilt": {
+  "status": "confirmed",
+  "evidence": "replay gi_and_tilt: third bob -> events 0x66, 0x65, 0x67 in order, audit 42, deff 21, leff 9, sound 0x17, sound 0x3e later. missing: []",
+  "not_checked": "gf_state |= 0x200 and class-8 flag reset (RAM, not logged)"
+ },
+ "tilt_ball_save": {
+  "status": "confirmed",
+  "evidence": "replay gi_and_tilt (3 bobs inside the 5 s ball save, then drain): events 0x1e, 0x1d, audit 8, no deff 20 BALL SAVED, no deff 25 bonus. missing: []",
+  "not_checked": "next ball starts normally"
+ },
+ "tilt_no_bonus": {
+  "status": "confirmed",
+  "evidence": "replay gi_and_tilt: no deff 25 after the tilted drain",
+  "not_checked": "ball start clears 0x200 and the warnings (RAM)"
+ },
+ "slam": {
+  "status": "confirmed",
+  "evidence": "replay slam_tilt: slam -> events 0x55 then 0x54, deff 24, leff 12, sound 0x18. missing: []",
+  "not_checked": "gf_state bits, the 311-tick reset delay"
+ },
+ "match_display": {
+  "status": "confirmed",
+  "evidence": "replay match_natural / match_win: deff 38 at audit 19; music 0x1c then 0x41, 0x3f, 0x40, 0x42 (same on a loss and a win); a win adds 0x43 with the award and 0x45 1.62 s later",
+  "not_checked": "winner mask +0x30 and number +0x34 passed to deff 38 (RAM)"
+ },
+ "match_award": {
+  "status": "confirmed",
+  "evidence": "replay match_win: adj 29 = 0 (factory) -> audit 15 and the knocker sound 0x19 at the award (0x1b930 / 0x1b4e4); none on a loss",
+  "not_checked": "adj 29 = 1 (ticket) and 2 (nothing); the credit counter itself (RAM)"
+ },
+ "match_timing": {
+  "status": "confirmed",
+  "evidence": "replay: deff 38 runs 388 OS ticks on a loss and 488 on a win, then attract deff 1 (the harness converts ticks to seconds at 16.26 ms; the code's tick is 16.0 ms: 6.21 s and 7.81 s)",
+  "not_checked": ""
+ },
+ "mp_add_players": {
+  "status": "confirmed",
+  "evidence": "replay multiplayer_3p: 3 coins + START on ball 1 after the playfield is valid -> audit 17 (player added, caller 0x20cc4); the same on ball 2 -> no audit 17",
+  "not_checked": "num_players RAM 0x2110900, the credit taken"
+ },
+ "mp_events": {
+  "status": "confirmed",
+  "evidence": "replay multiplayer_3p: 9 ball starts (3 players x 3 balls), each 0x12 then 0x11 (callers 0x20660, 0x206f8), event 0x26 (0x206ec) only on each player's first ball (3 times)",
+  "not_checked": "the flags reset between 0x12 and 0x26 (RAM)"
+ },
+ "mp_tilt_in_mp": {
+  "status": "confirmed",
+  "evidence": "replay multiplayer_3p: P2 tilts (3 bobs) -> events 0x66, audit 42, deff 21; drain -> audit 8, no deff 25, next ball start with event 0x26 (P3 up). missing: []",
+  "not_checked": "tilt warnings reset (RAM)"
+ },
+ "mp_end_of_game": {
+  "status": "confirmed",
+  "evidence": "replay multiplayer_4p_end (1 ball each, player 3 poked to 60 M): after the last bonus audit 46 x4 and audit 19 x3 + audit 32 (the poked player), speech 0x39 by snd_play2 (0x100ee68, the same tick, just before) and deff 31 (0x1aef8), sound 0x1f (0x100ee8c) with deff 32 (0x1af54, initials entry), sound 0x35 x4 (0x1034cf0 for the letters, 0x1034ca4 at the last), credit award (credit_add 0x1ac8c), audit 16 (0x1accc), sound 0x36 (0x100eea0), deff 33 (0x1acf4), knocker 0x19 (0x1b4e4), match deff 38 (0x1b800) with music 0x1c (0x102ce0c), attract deff 1 / leff 1 (0x15fc / 0x1610), game-over music 0x1d (0x100f35c). replay multiplayer_2p_end: audit 46 x2, audit 19 x2, no high score (no deff 31), deff 38, deff 1, speech 0x1e then music 0x1d",
+  "not_checked": "leff 133 with the game-over music: FUN_0100f29c (0x100f29c) starts it right after sound 0x1d when snd_play returns non-zero (task_sleep 0x271, then leff_stop), read from the code; the replay's sound call returns 0, so it is not logged"
+ },
+ "sos_poke": {
+  "status": "confirmed",
+  "evidence": "replay sos_stages_4_to_8: with the items poked, stages 0-3 pay their one-time skip bonus 1 M, 2 M, 3 M, 4 M (score_add at 0x102712c, deff 115)",
+  "not_checked": "the poked RAM bytes themselves"
+ },
+ "sos_stage4": {
+  "status": "confirmed",
+  "evidence": "replay: 1 awards of 500,000 with deff 120 (0x102569c)",
+  "not_checked": "the shot masks (RAM)"
+ },
+ "sos_stage5": {
+  "status": "confirmed",
+  "evidence": "replay: 6 awards of 600,000 with deff 121 (0x102598c)",
+  "not_checked": "the shot masks (RAM)"
+ },
+ "sos_stage7": {
+  "status": "confirmed",
+  "evidence": "replay: 6 awards of 800,000 with deff 123 (0x1025fd0)",
+  "not_checked": "the shot masks (RAM)"
+ },
+ "sos_stage8": {
+  "status": "confirmed",
+  "evidence": "replay: 4 awards of 900,000 with deff 124 (0x1026278)",
+  "not_checked": "the shot masks (RAM)"
+ },
+ "sos_stage6": {
+  "status": "confirmed",
+  "evidence": "replay: 6 awards of 700,000 with deff 122 (0x1025d14): the stage keeps adding shots after the first three",
+  "not_checked": "the chain table 0x040d3748 itself"
+ },
+ "sos_stage6_doc": {
+  "status": "confirmed",
+  "evidence": "replay: the stage needs 6 shots, not the 3 of the start mask 0xc8000: the chain adds more",
+  "not_checked": ""
+ },
+ "sos_complete": {
+  "status": "confirmed",
+  "evidence": "replay: the 4th TRON award -> flag 54 set (0x102643c), audit 121, deff 126 TOTAL a second later (0x100f86c)",
+  "not_checked": "flag 52 cleared and task 0x56 (not logged)"
+ },
+ "sos_after": {
+  "status": "confirmed",
+  "evidence": "replay: after completion a drain runs the normal bonus (audit 8, deff 25)",
+  "not_checked": ""
+ },
+ "mp_extra_ball": {
+  "status": "confirmed",
+  "evidence": "replay multiplayer_2p: the extra ball collected at the VUK -> audit 9; a ball start (events 0x12, 0x11 at 0x20660 / 0x206f8) shows deff 26 SHOOT AGAIN (0x20724) with leff 16 and no event 0x26 (not a player's first ball)",
+  "not_checked": "the same ball number and the next player after it (RAM 0x3817c / 0x37430)"
+ },
+ "mp_player_up_media": {
+  "status": "confirmed",
+  "evidence": "replay multiplayer_3p: no dedicated PLAYER UP effect; the score display (deff 19) and the ball music 0x1a (0x19968) come at the ball starts (9 times); deff 104 ARCADE IS LIT (0x100de10) only on each player's first ball (3 times, with event 0x26)",
+  "not_checked": "leff 115 and sound 0xdf at the same moment (logged, not asserted)"
+ },
+ "mp_game_over_speech": {
+  "status": "confirmed",
+  "evidence": "replay match_natural: sound 0x1e (0x100f338) right after the attract deff 1 at the game over",
+  "not_checked": "the attract counter 0x3afec (4 to 6 games) that decides which game overs have it"
+ },
+ "mp_rotation_observed_4p": {
+  "status": "confirmed",
+  "evidence": "replay multiplayer_4p (RAM watch 0x3817c / 0x3817d at each end of bonus): ball starts [(1, 1), (2, 1), (3, 1), (3, 1), (4, 1), (1, 2), (2, 2), (3, 2), (4, 2), (1, 3), (2, 3)] = P1 P2 P3 P3 (extra ball: deff 26 + leff 16 at 0x20724, same player and ball) P4 | P1 B2 P2 P3 P4 | P1 B3 P2 (ball_num changes when player 1 comes up)",
+  "not_checked": "P3 B3, P4 B3 on this replay (the scenario's drains outrun the game by about one turn); the 1-ball game multiplayer_4p_end shows P1 P2 P3 P4 and the end of game (mp_end_of_game)"
+ },
+ "mp_replay_in_mp": {
+  "status": "confirmed",
+  "evidence": "replay replay_score (1 player, score poked to 60,000,000 at 0x21109e4) and multiplayer_4p_end (player 3 poked at 0x21109ec): at the end of that player's bonus credit_add(1, 1) (0x22da8, adj 13 = CREDIT: the credits RAM goes up by one), audit 10 (0x22ec8), knocker 0x19 (0x1b4e4), deff 28 (0x22cac), leff 17 (0x22cdc); the 4-player game then goes on to player 4",
+  "not_checked": "the other award types (adj 13 = 1 ticket, 2 token, 3 extra ball: the switch of 0x22d2c is read from the code, not replayed)"
+ },
+ "mp_rotation_observed_2p": {
+  "status": "confirmed",
+  "evidence": "replay multiplayer_2p (RAM watch 0x3817c / 0x3817d at each end of bonus): ball starts [(1, 1), (2, 1), (1, 2), (1, 2), (2, 2), (1, 3)] = P1 B1, P2 B1, P1 B2, P1 B2 again (extra ball: shoot_again_pending 0x37430 set at 48.8 s, cleared at 86.5 s, same player and ball, deff 26), P2 B2, P1 B3 (the scenario's marks lag one drain behind)",
+  "not_checked": "P2 B3 of the 2-player game (the replay stops after P1 B3; the end of game with 1 ball per player is mp_end_of_game on multiplayer_2p_end)"
+ },
+ "sw_order": {
+  "status": "confirmed",
+  "evidence": "replay gi_and_tilt: 2 accepted edges with flag 0x2000: task_create at 0xea50 then, in the same tick, event 0x6c at 0xea88",
+  "not_checked": "the 0x6b path (0xead4) and that the handler body runs later in the tick's task pass"
+ },
+ "match_force": {
+  "status": "confirmed",
+  "evidence": "replay match_win: pokeat 0x1b6ac writes the seed 0xa7bf957a at 0x372c4 just before random(10); the LCG gives next = 0x73333333, floor(next * 10 / 2^32) = 4, and the code awards the win (sound 0x43)",
+  "not_checked": ""
+ },
+ "match_runs": {
+  "status": "confirmed",
+  "evidence": "replay: match_natural loses, match_forced_loss (adj 30 = 0) loses, match_win wins, each through the same deff 38 (0x1b800)",
+  "not_checked": "the score 757,740 of the same play (not logged in the stored replay)"
+ },
+ "ded_22_23": {
+  "status": "confirmed",
+  "evidence": "replay coin_door_buttons: the dedicated switches 150 (D22 MINUS) and 151 (D23 PLUS) call 0xfc20 with mask 2 and 4, 152 (D24 SELECT) with 8, 149 (D21 BACK) with 1, all through the handler 0xfea8",
+  "not_checked": "the volume / menu effect of each mask (service code)"
+ },
+ "ded_back_attract": {
+  "status": "confirmed",
+  "evidence": "replay coin_door_buttons: BACK (mask 1) in attract, volume display not running -> audit 0x24 and deff 17",
+  "not_checked": "the credit counter itself (RAM)"
+ },
+ "slam_attract": {
+  "status": "confirmed",
+  "evidence": "replay slam_attract: a slam with no game runs the same handler (0x23e40: events 0x55, 0x54, deff 24, sound 0x18) and the machine reaches the slam halt loop 0x10ce8 5.11 s later (the watchdog reset in the machine)",
+  "not_checked": "the 311-tick count of task 0x39 itself"
+ },
+ "slam_gi_shadow": {
+  "status": "confirmed",
+  "evidence": "replay slam_attract: the GI shadow RAM 0x3c758 is 0xfe at power-up (GI on) and 0xff after the slam (GI off)",
+  "not_checked": ""
+ },
+ "event_counts": {
+  "status": "confirmed",
+  "evidence": "replay: the 131 hook nodes in the lists 0x3e3a0[id] read from the RAM the ROM's init built (tools/os_scenario.py dump_events), identical to the emulator's dump",
+  "not_checked": ""
+ },
+ "rule_counts": {
+  "status": "confirmed",
+  "evidence": "replay: the 85 rule objects of the 6 lists 0x3e560[list] read from RAM after a game start (dump_rules), identical to the emulator's dump (fn, mode mask, prio, cond, id)",
+  "not_checked": ""
+ },
+ "gi_init": {
+  "status": "confirmed",
+  "evidence": "replay gi_and_tilt / slam_tilt: the shadow 0x3c758 is 0xfe right after power-up (bit 0 = 0, GI on)",
+  "not_checked": "the first write time and caller (0x7aa4) of the IO register"
+ },
+ "gi_states": {
+  "status": "confirmed",
+  "evidence": "replay: power-up on (0xfe); a tilt warning (leff 11) turns GI off for 17 ticks (the leff's sleep is 15: leff_table.csv); the tilt (leff 9) keeps it off until the end of ball at the drain (event 0x1e) and it is back on 0.20 s after; the slam (leff 12) turns it off for good (the machine halts at 0x10ce8)",
+  "not_checked": "the attract's leff 133 game-over show and the state after the watchdog reset (a fresh power-up)"
+ },
+ "tilt_gi": {
+  "status": "confirmed",
+  "evidence": "replay gi_and_tilt: GI off from the tilt (20.36 s) until the end-of-ball task at the drain (24.05 s, event 0x1e), on again at 24.24 s",
+  "not_checked": ""
+ },
+ "tilt_multiball": {
+  "status": "confirmed",
+  "evidence": "replay tilt_modes (trough model with 3 balls in play): a tilt in Disc Multiball -> events 0x66 / 0x65 / 0x67 at 55.9 s and no end of ball; when the balls drain the multiball's end display runs (deff 52, leff 52, sound 0x2c), then events 0x1e / 0x1d, audit 8 and the next ball start, with no bonus (no deff 25). missing: []",
+  "not_checked": "the handler 0x10076e8 itself"
+ },
+ "slam_harness": {
+  "status": "not_replayable",
+  "evidence": "a fact about the emulator (PinMAME has no SAM watchdog and spins in 0x10ce8), not about the ROM; the Unicorn replay just stops there (slam_halt_loop)",
+  "not_checked": ""
+ },
+ "ded_harness_limits": {
+  "status": "not_replayable",
+  "evidence": "a fact about libpinmame's keyboard handler (it rewrites switch column 0 every frame), not about the ROM",
+  "not_checked": ""
+ }
+}

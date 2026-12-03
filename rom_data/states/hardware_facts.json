@@ -128,8 +128,8 @@
     "shadow": "0xfe"
    },
    "address": "0xc914",
-   "tag": "observed",
-   "evidence": "traces/gi_and_tilt.jsonl ev=gi_write init=1"
+   "tag": "replay",
+   "evidence": "traces/gi_and_tilt.jsonl ev=gi_write init=1; replay gi_and_tilt / slam_tilt: the shadow 0x3c758 is 0xfe right after power-up (bit 0 = 0, GI on) (not replayed: the first write time and caller (0x7aa4) of the IO register)"
   },
   {
    "id": "gi_set_clear",
@@ -160,8 +160,8 @@
     "after_reset": "on (re-init)"
    },
    "address": "0x2ffa4, 0x2ff44, 0x2fefc",
-   "tag": "observed",
-   "evidence": "traces/gi_and_tilt, slam_tilt, multiplayer_4p (leff 133)"
+   "tag": "replay",
+   "evidence": "traces/gi_and_tilt, slam_tilt, multiplayer_4p (leff 133); replay: power-up on (0xfe); a tilt warning (leff 11) turns GI off for 17 ticks (the leff's sleep is 15: leff_table.csv); the tilt (leff 9) keeps it off until the end of ball at the drain (event 0x1e) and it is back on 0.20 s after; the slam (leff 12) turns it off for good (the machine halts at 0x10ce8) (not replayed: the attract's leff 133 game-over show and the state after the watchdog reset (a fresh power-up))"
   },
   {
    "id": "gi_call_sites",
@@ -319,365 +319,93 @@
   },
   {
    "id": "gi_observed_transitions",
-   "fact": "Every PinMAME GI output change in the GI-traced scenarios",
+   "fact": "Every change of the GI relay shadow (RAM 0x3c758 bit 0) in the replays of the ROM's code: power-up on, tilt warning off 15 ticks, tilt off until the drain, slam off (the IO interrupt that copies it to the register is not run)",
    "value": {
-    "count": 70,
+    "count": 13,
     "rows": [
      {
-      "trace": "gi_and_tilt",
-      "t": 1.0076,
+      "scenario": "gi_and_tilt",
+      "t": 0.0,
+      "shadow": "0xfe",
       "gi": "on"
      },
      {
-      "trace": "gi_and_tilt",
-      "t": 24.4947,
+      "scenario": "gi_and_tilt",
+      "t": 17.0405,
+      "shadow": "0xff",
       "gi": "off"
      },
      {
-      "trace": "gi_and_tilt",
-      "t": 24.7348,
+      "scenario": "gi_and_tilt",
+      "t": 17.3169,
+      "shadow": "0xfe",
       "gi": "on"
      },
      {
-      "trace": "gi_and_tilt",
-      "t": 26.171,
+      "scenario": "gi_and_tilt",
+      "t": 18.699,
+      "shadow": "0xff",
       "gi": "off"
      },
      {
-      "trace": "gi_and_tilt",
-      "t": 26.4112,
+      "scenario": "gi_and_tilt",
+      "t": 18.9754,
+      "shadow": "0xfe",
       "gi": "on"
      },
      {
-      "trace": "gi_and_tilt",
-      "t": 27.8641,
+      "scenario": "gi_and_tilt",
+      "t": 20.3575,
+      "shadow": "0xff",
       "gi": "off"
      },
      {
-      "trace": "gi_and_tilt",
-      "t": 31.6437,
+      "scenario": "gi_and_tilt",
+      "t": 24.2437,
+      "shadow": "0xfe",
       "gi": "on"
      },
      {
-      "trace": "gi_and_tilt",
-      "t": 42.4578,
+      "scenario": "gi_and_tilt",
+      "t": 35.6257,
+      "shadow": "0xff",
       "gi": "off"
      },
      {
-      "trace": "gi_and_tilt",
-      "t": 42.698,
+      "scenario": "gi_and_tilt",
+      "t": 35.9021,
+      "shadow": "0xfe",
       "gi": "on"
      },
      {
-      "trace": "slam_tilt",
-      "t": 1.0076,
+      "scenario": "slam_tilt",
+      "t": 0.0,
+      "shadow": "0xfe",
       "gi": "on"
      },
      {
-      "trace": "slam_tilt",
-      "t": 17.8978,
+      "scenario": "slam_tilt",
+      "t": 10.1462,
+      "shadow": "0xff",
       "gi": "off"
      },
      {
-      "trace": "slam_tilt",
-      "t": 23.9888,
+      "scenario": "slam_attract",
+      "t": 0.0,
+      "shadow": "0xfe",
       "gi": "on"
      },
      {
-      "trace": "slam_tilt",
-      "t": 54.1625,
+      "scenario": "slam_attract",
+      "t": 3.0244,
+      "shadow": "0xff",
       "gi": "off"
-     },
-     {
-      "trace": "slam_tilt",
-      "t": 60.7321,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 1.0076,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 24.977,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 26.5578,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 34.5374,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 36.1497,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 44.8125,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 47.7654,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 51.7496,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 53.321,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 60.2185,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 62.1452,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 69.6235,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 71.1974,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 78.4909,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 80.0649,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 88.0452,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 89.6204,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 97.5731,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 99.1553,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 107.1412,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 108.732,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 116.6679,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 118.2417,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 126.2225,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 127.7985,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 136.2652,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 137.8315,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 145.7972,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 147.3684,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 170.2572,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_4p",
-      "t": 180.2576,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 1.0076,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 22.9068,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 24.4897,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 31.1908,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 31.4308,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 33.0798,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 33.32,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 34.9829,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 38.6717,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 48.0164,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 49.5955,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 60.7269,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 62.3008,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 69.2997,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 70.877,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 78.1002,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 79.6799,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 86.8877,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 88.4667,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 95.6915,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 97.2714,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 104.493,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 106.0695,
-      "gi": "on"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 112.3362,
-      "gi": "off"
-     },
-     {
-      "trace": "multiplayer_3p",
-      "t": 122.3367,
-      "gi": "on"
      }
     ]
    },
-   "address": "PinmameGetChangedGIs",
-   "tag": "observed",
-   "evidence": "traces/*.jsonl ev=gi_out"
+   "address": "0x3c758, 0xc958, 0xc970",
+   "tag": "replay",
+   "evidence": "replay/*.jsonl ev=gi_shadow (tools/os_scenario.py)"
   },
   {
    "id": "gi_doc_note",
@@ -712,16 +440,16 @@
     "D24": "SELECT (8)"
    },
    "address": "0x040f4074, 0xfea8, 0xfc20",
-   "tag": "observed",
-   "evidence": "traces/coin_door_buttons.jsonl ev=call name=coin_door_key"
+   "tag": "replay",
+   "evidence": "traces/coin_door_buttons.jsonl ev=call name=coin_door_key; replay coin_door_buttons: the dedicated switches 150 (D22 MINUS) and 151 (D23 PLUS) call 0xfc20 with mask 2 and 4, 152 (D24 SELECT) with 8, 149 (D21 BACK) with 1, all through the handler 0xfea8 (not replayed: the volume / menu effect of each mask (service code))"
   },
   {
    "id": "ded_back_attract",
    "fact": "BACK in attract (when the volume display is not running) adds a SERVICE CREDIT (audit 0x24, deff 17)",
    "value": null,
    "address": "0xfea8",
-   "tag": "observed",
-   "evidence": "traces/coin_door_buttons.jsonl credits 0 -> 1"
+   "tag": "replay",
+   "evidence": "traces/coin_door_buttons.jsonl credits 0 -> 1; replay coin_door_buttons: BACK (mask 1) in attract, volume display not running -> audit 0x24 and deff 17 (not replayed: the credit counter itself (RAM))"
   },
   {
    "id": "ded_harness_limits",
@@ -729,7 +457,7 @@
    "value": null,
    "address": "harness",
    "tag": "observed",
-   "evidence": "states_ref dsw command"
+   "evidence": "states_ref dsw command; not replayable in the code harness: a fact about libpinmame's keyboard handler (it rewrites switch column 0 every frame), not about the ROM"
   }
  ]
 }

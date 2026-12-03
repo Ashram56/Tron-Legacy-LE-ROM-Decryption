@@ -110,3 +110,12 @@ scan of the 24 instructions before the BL, null if not constant), bl}`.
 - **`rules/developer_guide.md`:** per-player game flags were "inferred, not tested". Now `code` (0x6700/0x6744, descriptor
   0x040e1f6c bit 0) and seen in 2-4 player play. Not every flag is per player: flags with class bit 0 are global.
 - **Decompile name `lamp_rule_init` (0x1982c):** it builds deff rules (list 2, vtable 0x39f60, id = deff number).
+
+## Source of the facts: `replay` (2026-12-03)
+
+A fact read from a PinMAME trace is not a source (STRICT RULE, item 4). `tools/states_replay_check.py` replays the scenarios of `traces/*.txt` on
+the ROM's own code (`tools/os_scenario.py`, Unicorn, calls logged in `replay/*.jsonl`) and asserts what each fact says; `replay_checks.json`
+holds the results, and `rom_data/tools/states_build.py` tags a fact `replay` when its check passes (the evidence line lists what was *not*
+replayed). A fact whose check cannot run in the harness stays `observed` with the reason (PinMAME harness limits, GI written by the IO interrupt,
+run-time RAM list sizes, the tilt during a multiball). Re-run: `TRON_ROM=trn_174h.bin python3 tools/states_replay_check.py --run SCENARIO ...` (minutes
+each), then `python3 tools/states_replay_check.py`, then `python3 rom_data/tools/states_build.py`.

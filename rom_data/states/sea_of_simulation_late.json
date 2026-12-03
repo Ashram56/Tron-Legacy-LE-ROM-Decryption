@@ -5,8 +5,8 @@
    "fact": "Reached with pokes on player 1: all 9 item lit bytes = 1 and items 0-3 collected (0x2111694 + 0x10*i, byte 0 lit, byte 1 collected), then VUK. Stages 0-3 are skipped and each pays its one-time (k+1) M skip bonus (deff 115, sound 0x109) - the 3 M and 4 M were still being paid after stage 4 was already complete",
    "value": null,
    "address": "0x2111694",
-   "tag": "observed",
-   "evidence": "traces/sos_stages_4_to_8.jsonl t 15.02 - 34.74"
+   "tag": "replay",
+   "evidence": "traces/sos_stages_4_to_8.jsonl t 15.02 - 34.74; replay sos_stages_4_to_8: with the items poked, stages 0-3 pay their one-time skip bonus 1 M, 2 M, 3 M, 4 M (score_add at 0x102712c, deff 115) (not replayed: the poked RAM bytes themselves)"
   },
   {
    "id": "sos_stage4",
@@ -17,8 +17,8 @@
     "deff": 120
    },
    "address": "0x1025458, 0x102564c",
-   "tag": "observed",
-   "evidence": "t 31.44"
+   "tag": "replay",
+   "evidence": "t 31.44; replay: 1 awards of 500,000 with deff 120 (0x102569c) (not replayed: the shot masks (RAM))"
   },
   {
    "id": "sos_stage5",
@@ -29,8 +29,8 @@
     "deff": 121
    },
    "address": "0x1025720, 0x10258f0, 0x1025a0c",
-   "tag": "observed",
-   "evidence": "t 36.61 - 48.08"
+   "tag": "replay",
+   "evidence": "t 36.61 - 48.08; replay: 6 awards of 600,000 with deff 121 (0x102598c) (not replayed: the shot masks (RAM))"
   },
   {
    "id": "sos_stage6",
@@ -79,16 +79,16 @@
     ]
    },
    "address": "0x1025a74, 0x1025c50, 0x040d3748",
-   "tag": "observed",
-   "evidence": "t 53.17 - 64.59 (46, 34, 37, 39, 44, 43)"
+   "tag": "replay",
+   "evidence": "t 53.17 - 64.59 (46, 34, 37, 39, 44, 43); replay: 6 awards of 700,000 with deff 122 (0x1025d14): the stage keeps adding shots after the first three (not replayed: the chain table 0x040d3748 itself)"
   },
   {
    "id": "sos_stage6_doc",
    "fact": "sea_of_simulation.md lists stage 6 as 'right orbit, right ramp, left ramp (0xc8000), chained': true for the start mask, but the chain adds right inner loop, left orbit and left inner loop, so 3 shots are not enough (first run of this scenario stalled at mask 0x34000)",
    "value": null,
    "address": "0x1025c50",
-   "tag": "observed",
-   "evidence": "contradiction / clarification"
+   "tag": "replay",
+   "evidence": "contradiction / clarification; replay: the stage needs 6 shots, not the 3 of the start mask 0xc8000: the chain adds more"
   },
   {
    "id": "sos_stage7",
@@ -99,8 +99,8 @@
     "deff": 123
    },
    "address": "0x1025df8, 0x1025f64",
-   "tag": "observed",
-   "evidence": "t 69.75 - 76.64"
+   "tag": "replay",
+   "evidence": "t 69.75 - 76.64; replay: 6 awards of 800,000 with deff 123 (0x1025fd0) (not replayed: the shot masks (RAM))"
   },
   {
    "id": "sos_stage8",
@@ -111,8 +111,8 @@
     "deff": 124
    },
    "address": "0x1026058, 0x1026228",
-   "tag": "observed",
-   "evidence": "t 81.81 - 85.97"
+   "tag": "replay",
+   "evidence": "t 81.81 - 85.97; replay: 4 awards of 900,000 with deff 124 (0x1026278) (not replayed: the shot masks (RAM))"
   },
   {
    "id": "sos_complete",
@@ -122,8 +122,8 @@
     "sound": "0x115"
    },
    "address": "0x1026430, 0x1026754, 0x1026714",
-   "tag": "observed",
-   "evidence": "t 85.97 flag 54 set, flag 52 clear; 88.25 deff 126"
+   "tag": "replay",
+   "evidence": "t 85.97 flag 54 set, flag 52 clear; 88.25 deff 126; replay: the 4th TRON award -> flag 54 set (0x102643c), audit 121, deff 126 TOTAL a second later (0x100f86c) (not replayed: flag 52 cleared and task 0x56 (not logged))"
   },
   {
    "id": "sos_complete_doc",
@@ -138,907 +138,446 @@
    "fact": "After completion the ball stays in normal play; the drain shows bonus as usual",
    "value": null,
    "address": "",
-   "tag": "observed",
-   "evidence": "t 94.1 drain"
+   "tag": "replay",
+   "evidence": "t 94.1 drain; replay: after completion a drain runs the normal bonus (audit 8, deff 25)"
   }
  ],
  "observed": [
   {
-   "t": 1.0076,
+   "t": 0.0,
    "ev": "var",
    "name": "sos_total",
    "value": 0,
-   "old": -1
+   "old": 0
   },
   {
-   "t": 1.0076,
+   "t": 0.0,
    "ev": "var",
    "name": "sos_stage",
    "value": 0,
-   "old": -1
+   "old": 0
   },
   {
-   "t": 1.0076,
+   "t": 0.0,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 0,
-   "old": -1
+   "old": 0
   },
   {
-   "t": 13.2512,
+   "t": 5.9349,
    "ev": "mark",
    "text": "poke: all 9 items lit, items 0-3 collected (player 1)"
   },
   {
-   "t": 14.2552,
+   "t": 6.943,
    "ev": "mark",
    "text": "VUK: arcade award, then SOS starts (stages 0-3 skipped)"
   },
   {
-   "t": 15.0212,
+   "t": 7.7398,
    "ev": "var",
    "name": "sos_total",
    "value": 1000000,
    "old": 0
   },
   {
-   "t": 15.0212,
+   "t": 7.7398,
    "ev": "var",
    "name": "sos_stage",
    "value": 4,
    "old": 0
   },
   {
-   "t": 15.0212,
+   "t": 7.7398,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 65536,
    "old": 0
   },
   {
-   "t": 18.4444,
-   "ev": "deff_start",
-   "id": 113,
-   "caller": "0x100fa70"
-  },
-  {
-   "t": 18.4515,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 25.432,
-   "ev": "deff_start",
-   "id": 115,
-   "caller": "0x100fa70"
-  },
-  {
-   "t": 25.4398,
+   "t": 20.2437,
    "ev": "var",
    "name": "sos_total",
    "value": 2000000,
    "old": 1000000
   },
   {
-   "t": 25.4402,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 28.0465,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 28.533,
-   "ev": "deff_start",
-   "id": 115,
-   "caller": "0x100fa70"
-  },
-  {
-   "t": 28.5406,
+   "t": 23.3331,
    "ev": "var",
    "name": "sos_total",
    "value": 4000000,
    "old": 2000000
   },
   {
-   "t": 28.5411,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 31.1477,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 31.4295,
+   "t": 24.0323,
    "ev": "mark",
    "text": "stage 4 QUORRA: left inner loop (left spinner sw44, first spin of a session)"
   },
   {
-   "t": 31.4402,
-   "ev": "deff_start",
-   "id": 120,
-   "caller": "0x10256e0"
-  },
-  {
-   "t": 31.4411,
+   "t": 24.0485,
    "ev": "var",
    "name": "sos_total",
    "value": 4500000,
    "old": 4000000
   },
   {
-   "t": 31.4411,
+   "t": 24.0485,
    "ev": "var",
    "name": "sos_stage",
    "value": 5,
    "old": 4
   },
   {
-   "t": 31.4411,
+   "t": 24.0485,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 1032192,
    "old": 65536
   },
   {
-   "t": 31.4442,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 31.6342,
-   "ev": "deff_start",
-   "id": 115,
-   "caller": "0x100fa70"
-  },
-  {
-   "t": 31.6419,
+   "t": 26.4713,
    "ev": "var",
    "name": "sos_total",
    "value": 7500000,
    "old": 4500000
   },
   {
-   "t": 31.6424,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 34.2477,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 34.7344,
-   "ev": "deff_start",
-   "id": 115,
-   "caller": "0x100fa70"
-  },
-  {
-   "t": 34.742,
-   "ev": "var",
-   "name": "sos_total",
-   "value": 11500000,
-   "old": 7500000
-  },
-  {
-   "t": 34.7425,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 36.6004,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 36.6102,
+   "t": 29.1217,
    "ev": "mark",
    "text": "stage 5 DISC: left orbit 43, left ramp 37, left inner loop 44, right inner loop 39, right ramp 34"
   },
   {
-   "t": 36.6269,
-   "ev": "deff_start",
-   "id": 121,
-   "caller": "0x10259d0"
-  },
-  {
-   "t": 36.6277,
+   "t": 29.1379,
    "ev": "var",
    "name": "sos_total",
-   "value": 12100000,
-   "old": 11500000
+   "value": 8100000,
+   "old": 7500000
   },
   {
-   "t": 36.6277,
+   "t": 29.1379,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 1015808,
    "old": 1032192
   },
   {
-   "t": 36.6311,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
+   "t": 29.6095,
+   "ev": "var",
+   "name": "sos_total",
+   "value": 12100000,
+   "old": 8100000
   },
   {
-   "t": 37.3525,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 37.843,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 37.8592,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 38.7984,
-   "ev": "deff_start",
-   "id": 121,
-   "caller": "0x10259d0"
-  },
-  {
-   "t": 38.7994,
+   "t": 31.2192,
    "ev": "var",
    "name": "sos_total",
    "value": 12700000,
    "old": 12100000
   },
   {
-   "t": 38.7994,
+   "t": 31.2192,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 983040,
    "old": 1015808
   },
   {
-   "t": 38.8096,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 40.7843,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 40.9805,
-   "ev": "deff_start",
-   "id": 121,
-   "caller": "0x10259d0"
-  },
-  {
-   "t": 40.9819,
+   "t": 33.3005,
    "ev": "var",
    "name": "sos_total",
    "value": 13300000,
    "old": 12700000
   },
   {
-   "t": 40.9819,
+   "t": 33.3005,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 917504,
    "old": 983040
   },
   {
-   "t": 40.9902,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 42.9589,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 43.6584,
-   "ev": "deff_start",
-   "id": 121,
-   "caller": "0x10259d0"
-  },
-  {
-   "t": 43.6594,
+   "t": 35.8858,
    "ev": "var",
    "name": "sos_total",
    "value": 13900000,
    "old": 13300000
   },
   {
-   "t": 43.6594,
+   "t": 35.8858,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 786432,
    "old": 917504
   },
   {
-   "t": 43.6658,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 45.2394,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 45.8414,
-   "ev": "deff_start",
-   "id": 121,
-   "caller": "0x10259d0"
-  },
-  {
-   "t": 45.8423,
+   "t": 37.9671,
    "ev": "var",
    "name": "sos_total",
    "value": 14500000,
    "old": 13900000
   },
   {
-   "t": 45.8423,
+   "t": 37.9671,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 524288,
    "old": 786432
   },
   {
-   "t": 45.8505,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 47.8183,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 47.9969,
+   "t": 40.0321,
    "ev": "mark",
    "text": "stage 5: disc opto sw41 spots the last needed shot (right orbit)"
   },
   {
-   "t": 48.079,
-   "ev": "deff_start",
-   "id": 121,
-   "caller": "0x10259d0"
-  },
-  {
-   "t": 48.08,
+   "t": 40.0484,
    "ev": "var",
    "name": "sos_total",
    "value": 15100000,
    "old": 14500000
   },
   {
-   "t": 48.08,
+   "t": 40.0484,
    "ev": "var",
    "name": "sos_stage",
    "value": 6,
    "old": 5
   },
   {
-   "t": 48.08,
+   "t": 40.0484,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 819200,
    "old": 524288
   },
   {
-   "t": 48.0905,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 48.4144,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 50.3627,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 53.1711,
+   "t": 45.1215,
    "ev": "mark",
    "text": "stage 6 LIGHT CYCLE: needs right orbit 46, right ramp 34, left ramp 37 (mask 0xc8000); each made shot adds its chained shots (table 0x040d3748)"
   },
   {
-   "t": 53.1879,
-   "ev": "deff_start",
-   "id": 122,
-   "caller": "0x1025d54"
-  },
-  {
-   "t": 53.189,
+   "t": 45.1378,
    "ev": "var",
    "name": "sos_total",
    "value": 15800000,
    "old": 15100000
   },
   {
-   "t": 53.189,
+   "t": 45.1378,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 425984,
    "old": 819200
   },
   {
-   "t": 53.1992,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 55.1781,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 55.3734,
-   "ev": "deff_start",
-   "id": 122,
-   "caller": "0x1025d54"
-  },
-  {
-   "t": 55.375,
+   "t": 47.219,
    "ev": "var",
    "name": "sos_total",
    "value": 16500000,
    "old": 15800000
   },
   {
-   "t": 55.375,
+   "t": 47.219,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 163840,
    "old": 425984
   },
   {
-   "t": 55.3854,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 57.3562,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 57.5514,
-   "ev": "deff_start",
-   "id": 122,
-   "caller": "0x1025d54"
-  },
-  {
-   "t": 57.5525,
+   "t": 49.3003,
    "ev": "var",
    "name": "sos_total",
    "value": 17200000,
    "old": 16500000
   },
   {
-   "t": 57.5525,
+   "t": 49.3003,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 212992,
    "old": 163840
   },
   {
-   "t": 57.5625,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 57.9583,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 59.1489,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 59.7184,
+   "t": 51.3653,
    "ev": "mark",
    "text": "stage 6: chained shots added by the first three: right inner loop 39, left inner loop 44, left orbit 43"
   },
   {
-   "t": 59.7352,
-   "ev": "deff_start",
-   "id": 122,
-   "caller": "0x1025d54"
-  },
-  {
-   "t": 59.736,
+   "t": 51.3816,
    "ev": "var",
    "name": "sos_total",
    "value": 17900000,
    "old": 17200000
   },
   {
-   "t": 59.736,
+   "t": 51.3816,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 81920,
    "old": 212992
   },
   {
-   "t": 59.7439,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 61.7092,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 61.9054,
-   "ev": "deff_start",
-   "id": 122,
-   "caller": "0x1025d54"
-  },
-  {
-   "t": 61.9064,
+   "t": 53.4629,
    "ev": "var",
    "name": "sos_total",
    "value": 18600000,
    "old": 17900000
   },
   {
-   "t": 61.9064,
+   "t": 53.4629,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 16384,
    "old": 81920
   },
   {
-   "t": 61.9148,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 63.8874,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 64.5862,
-   "ev": "deff_start",
-   "id": 122,
-   "caller": "0x1025d54"
-  },
-  {
-   "t": 64.5875,
+   "t": 56.0482,
    "ev": "var",
    "name": "sos_total",
    "value": 19300000,
    "old": 18600000
   },
   {
-   "t": 64.5875,
+   "t": 56.0482,
    "ev": "var",
    "name": "sos_stage",
    "value": 7,
    "old": 6
   },
   {
-   "t": 64.5875,
+   "t": 56.0482,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 8192,
    "old": 16384
   },
   {
-   "t": 64.5918,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 69.7461,
+   "t": 61.1213,
    "ev": "mark",
    "text": "stage 7 RECOGNIZER: 6 bank hits"
   },
   {
-   "t": 69.7629,
-   "ev": "deff_start",
-   "id": 123,
-   "caller": "0x1026014"
-  },
-  {
-   "t": 69.7642,
+   "t": 61.1376,
    "ev": "var",
    "name": "sos_total",
    "value": 20100000,
    "old": 19300000
   },
   {
-   "t": 69.7727,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 71.1352,
-   "ev": "deff_start",
-   "id": 123,
-   "caller": "0x1026014"
-  },
-  {
-   "t": 71.1369,
+   "t": 62.4221,
    "ev": "var",
    "name": "sos_total",
    "value": 20900000,
    "old": 20100000
   },
   {
-   "t": 71.1474,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 72.5095,
-   "ev": "deff_start",
-   "id": 123,
-   "caller": "0x1026014"
-  },
-  {
-   "t": 72.5109,
+   "t": 63.7067,
    "ev": "var",
    "name": "sos_total",
    "value": 21700000,
    "old": 20900000
   },
   {
-   "t": 72.5212,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 73.8904,
-   "ev": "deff_start",
-   "id": 123,
-   "caller": "0x1026014"
-  },
-  {
-   "t": 73.8919,
+   "t": 64.9912,
    "ev": "var",
    "name": "sos_total",
    "value": 22500000,
    "old": 21700000
   },
   {
-   "t": 73.9024,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 75.2645,
-   "ev": "deff_start",
-   "id": 123,
-   "caller": "0x1026014"
-  },
-  {
-   "t": 75.2659,
+   "t": 66.2758,
    "ev": "var",
    "name": "sos_total",
    "value": 23300000,
    "old": 22500000
   },
   {
-   "t": 75.2764,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 76.6426,
-   "ev": "deff_start",
-   "id": 123,
-   "caller": "0x1026014"
-  },
-  {
-   "t": 76.6442,
+   "t": 67.5603,
    "ev": "var",
    "name": "sos_total",
    "value": 24100000,
    "old": 23300000
   },
   {
-   "t": 76.6442,
+   "t": 67.5603,
    "ev": "var",
    "name": "sos_stage",
    "value": 8,
    "old": 7
   },
   {
-   "t": 76.6442,
+   "t": 67.5603,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 60,
    "old": 8192
   },
   {
-   "t": 76.6551,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 78.9103,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 81.8093,
+   "t": 72.6334,
    "ev": "mark",
    "text": "stage 8 TRON: T R O N targets"
   },
   {
-   "t": 81.8423,
-   "ev": "deff_start",
-   "id": 124,
-   "caller": "0x10262bc"
-  },
-  {
-   "t": 81.8437,
+   "t": 72.6659,
    "ev": "var",
    "name": "sos_total",
    "value": 25000000,
    "old": 24100000
   },
   {
-   "t": 81.8437,
+   "t": 72.6659,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 56,
    "old": 60
   },
   {
-   "t": 81.854,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 83.2133,
-   "ev": "deff_start",
-   "id": 124,
-   "caller": "0x10262bc"
-  },
-  {
-   "t": 83.2149,
+   "t": 73.9505,
    "ev": "var",
    "name": "sos_total",
    "value": 25900000,
    "old": 25000000
   },
   {
-   "t": 83.2149,
+   "t": 73.9505,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 48,
    "old": 56
   },
   {
-   "t": 83.2255,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 84.578,
-   "ev": "deff_start",
-   "id": 124,
-   "caller": "0x10262bc"
-  },
-  {
-   "t": 84.58,
+   "t": 75.235,
    "ev": "var",
    "name": "sos_total",
    "value": 26800000,
    "old": 25900000
   },
   {
-   "t": 84.58,
+   "t": 75.235,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 32,
    "old": 48
   },
   {
-   "t": 84.5905,
-   "ev": "deff_start",
-   "id": 114,
-   "caller": "0x19944"
-  },
-  {
-   "t": 85.9728,
-   "ev": "deff_start",
-   "id": 124,
-   "caller": "0x10262bc"
-  },
-  {
-   "t": 85.9742,
-   "ev": "deff_start",
-   "id": 112,
-   "caller": "0x100c8fc"
-  },
-  {
-   "t": 85.977,
+   "t": 76.5196,
    "ev": "var",
    "name": "sos_total",
    "value": 27700000,
    "old": 26800000
   },
   {
-   "t": 85.977,
+   "t": 76.5196,
    "ev": "var",
    "name": "sos_needed_mask",
    "value": 0,
    "old": 32
   },
   {
-   "t": 88.2457,
-   "ev": "deff_start",
-   "id": 126,
-   "caller": "0x100f86c"
-  },
-  {
-   "t": 94.1117,
+   "t": 84.5683,
    "ev": "mark",
    "text": "drain after completion"
   }
- ]
+ ],
+ "observed_source": "replay of the ROM's code (replay/sos_stages_4_to_8.jsonl)"
 }

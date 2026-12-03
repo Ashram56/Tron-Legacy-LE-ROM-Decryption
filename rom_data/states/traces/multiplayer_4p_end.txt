@@ -1,0 +1,48 @@
+# Four-player game of ONE ball each (adj 31 = 1), player 3 poked above HIGH SCORE #1: the end of game with the high-score entry.
+pretrace gi on
+adj 38 0
+adj 31 1
+start 4
+wait 2
+mark P1_B1
+hit 12
+wait 1
+hit 37
+wait 1
+drain
+wait 12
+mark P2_B1
+hit 12
+wait 1
+hit 34
+wait 1
+drain
+wait 12
+mark P3_B1
+hit 12
+wait 1
+hit 43
+wait 1
+mark poke: player 3 score = 60,000,000
+poke 21109ec 60000000 4
+wait 0.5
+drain
+wait 12
+mark P4_B1 (last ball of the game)
+hit 12
+wait 1
+hit 46
+wait 1
+drain
+wait 12
+mark end of game: bonus, high score entry for player 3
+button start 150
+wait 1.5
+button start 150
+wait 1.5
+button start 150
+wait 1.5
+button start 150
+wait 20
+mark game over
+wait 15

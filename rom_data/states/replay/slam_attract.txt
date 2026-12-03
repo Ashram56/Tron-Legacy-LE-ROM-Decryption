@@ -1,0 +1,6 @@
+# Slam in attract (replay of the ROM's code): the slam switch D18 (146) with no game running.
+wait 3
+mark slam in attract
+button slam 200
+wait 6
+mark end
