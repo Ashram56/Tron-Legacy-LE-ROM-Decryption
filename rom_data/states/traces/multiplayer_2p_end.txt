@@ -1,0 +1,23 @@
+# Two-player game of ONE ball each (adj 31 BALL PER GAME = 1): the end of game from the first player's drain, with the shoot-again
+# NOT used; every drain ends the ball (adj 38 = 0). The end of game: bonus, per-player audits, match, attract.
+pretrace gi on
+adj 38 0
+adj 31 1
+start 2
+wait 2.5
+mark P1_B1 valid
+hit 12
+wait 1
+hit 37
+wait 1
+drain
+wait 12
+mark P2_B1 (last ball of the game)
+hit 12
+wait 1
+hit 34
+wait 1
+drain
+wait 40
+mark game over
+wait 10

@@ -27,6 +27,8 @@ CALLS = {
     0x0100f164: "FUN_0100f164", 0x2340c: "score_add", 0xb624: "task_create", 0x6970: "coil_pulse",
     0x65d8: "game_flag_set", 0x6588: "game_flag_clear", 0x20afc: "game_start",
     0xfc20: "coin_door_key",          # FUN_0000fc20(switch, mask): BACK 1, MINUS 2, PLUS 4, SELECT 8
+    0x2c950: "snd_play2",             # r0 = sound id (the high-score entry speech 0x39 uses it)
+    0x4cf0: "credit_add",             # FUN_00004cf0(kind, n): the credit / token award of the replay and the match
     0x79ec: "event_post",             # r0 = event id
     0x2b60: "coil_queue_pulse",       # FUN_00002b60(coil, ms, sync): the ball devices' kicks (trough up-kicker = coil 1, kick fn 0x0101bbc0)
 }

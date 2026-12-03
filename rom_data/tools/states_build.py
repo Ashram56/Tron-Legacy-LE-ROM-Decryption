@@ -535,12 +535,14 @@ def multiplayer():
           "traces/multiplayer_2p.jsonl t 56.18 -> 66.75 -> 83.00"),
         F("mp_tilt_in_mp", "A tilt ends only the tilting player's ball: no bonus, warnings reset at the next ball start, the "
           "next player is up", None, "0x2444c", "observed", "traces/multiplayer_3p.jsonl t 34.97 -> 38.67 (P2 tilts, P3 up)"),
-        F("mp_end_of_game", "End of game after the last player's last bonus: per-player audit 46 (one per player) and 32 -> "
-          "sound 0x039 -> high-score check: deff 31 then initials entry deff 32 per qualifying player (START presses, sound "
-          "0x035; after the last letter audit 16, sound 0x036, deff 33, high-score credit award + knocker 0x019) -> match "
-          "deff 38 (game state 152, music 0x01c) -> attract deff 1, leff 1, then game-over music 0x01d with leff 133",
+        F("mp_end_of_game", "End of game after the last player's last bonus: per-player audit 46 (one per player) and 19, audit 32 for "
+          "a player who qualifies -> high-score check: speech 0x039 (snd_play2 at 0x100ee68, from 0x100ee04) and deff 31 (0x1aef8) in the same tick, then "
+          "initials entry deff 32 (0x1af54) with sound 0x01f (0x100ee8c) per qualifying player (START presses, sound 0x035; after the last letter credit award 0x1ac8c, audit 16, "
+          "sound 0x036, deff 33, knocker 0x019) -> match deff 38 (game state 152, music 0x01c) -> attract deff 1, leff 1, then "
+          "game-over music 0x01d (0x100f35c) then leff 133 for 0x271 ticks (FUN_0100f29c, code). With no qualifying player: no deff 31, "
+          "deff 38 then deff 1, speech 0x01e, music 0x01d",
           None, "0x20a64, 0x1ad4c, 0x1b660, 0x100f29c", "observed", "traces/multiplayer_4p.jsonl t 140-171"),
-        F("mp_replay_in_mp", "A replay score reached by one player in a multi-player game: credit + knocker 0x019 + deff 28 + "
+        F("mp_replay_in_mp", "A replay score reached by one player in a multi-player game: credit (adj 13 = CREDIT: 0x22da8) + audit 10 + knocker 0x019 + deff 28 + "
           "leff 17 at that player's bonus end", None, "0x22cac", "observed", "traces/multiplayer_4p.jsonl (P3 poked to 60 M)"),
         F("mp_game_over_speech", "Speech 0x01e plays at some game overs (attract countdown 0x3afec, random 4-6 games)",
           None, "0x100f29c", "observed", "match_natural / multiplayer_2p: 0x01e after deff 1"),

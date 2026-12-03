@@ -22,7 +22,7 @@
    "value": null,
    "address": "0x3817c, 0x3817d",
    "tag": "replay",
-   "evidence": "traces/multiplayer_4p.jsonl; replay multiplayer_4p (RAM watch 0x3817c / 0x3817d at each end of bonus): ball starts [(1, 1), (2, 1), (3, 1), (3, 1), (4, 1), (1, 2), (2, 2), (3, 2), (4, 2), (1, 3), (2, 3)] = P1 P2 P3 P3 (extra ball: deff 26 + leff 16 at 0x20724, same player and ball) P4 | P1 B2 P2 P3 P4 | P1 B3 P2 (ball_num changes when player 1 comes up) (not replayed: P3 B3, P4 B3 and the end of game on this replay (the scenario's drains outrun the game by about one turn; the end of game is mp_end_of_game on the 3-player replay))"
+   "evidence": "traces/multiplayer_4p.jsonl; replay multiplayer_4p (RAM watch 0x3817c / 0x3817d at each end of bonus): ball starts [(1, 1), (2, 1), (3, 1), (3, 1), (4, 1), (1, 2), (2, 2), (3, 2), (4, 2), (1, 3), (2, 3)] = P1 P2 P3 P3 (extra ball: deff 26 + leff 16 at 0x20724, same player and ball) P4 | P1 B2 P2 P3 P4 | P1 B3 P2 (ball_num changes when player 1 comes up) (not replayed: P3 B3, P4 B3 on this replay (the scenario's drains outrun the game by about one turn); the 1-ball game multiplayer_4p_end shows P1 P2 P3 P4 and the end of game (mp_end_of_game))"
   },
   {
    "id": "mp_rotation_observed_2p",
@@ -30,7 +30,7 @@
    "value": null,
    "address": "0x3817c",
    "tag": "replay",
-   "evidence": "traces/multiplayer_2p.jsonl; replay multiplayer_2p (RAM watch 0x3817c / 0x3817d at each end of bonus): ball starts [(1, 1), (2, 1), (1, 2), (1, 2), (2, 2), (1, 3)] = P1 B1, P2 B1, P1 B2, P1 B2 again (extra ball: shoot_again_pending 0x37430 set at 48.8 s, cleared at 86.5 s, same player and ball, deff 26), P2 B2, P1 B3 (the scenario's marks lag one drain behind) (not replayed: P2 B3, match and attract in the 2-player game (the replay stops after P1 B3; the end of game is mp_end_of_game on the 3-player replay))"
+   "evidence": "traces/multiplayer_2p.jsonl; replay multiplayer_2p (RAM watch 0x3817c / 0x3817d at each end of bonus): ball starts [(1, 1), (2, 1), (1, 2), (1, 2), (2, 2), (1, 3)] = P1 B1, P2 B1, P1 B2, P1 B2 again (extra ball: shoot_again_pending 0x37430 set at 48.8 s, cleared at 86.5 s, same player and ball, deff 26), P2 B2, P1 B3 (the scenario's marks lag one drain behind) (not replayed: P2 B3 of the 2-player game (the replay stops after P1 B3; the end of game with 1 ball per player is mp_end_of_game on multiplayer_2p_end))"
   },
   {
    "id": "mp_events",
@@ -66,19 +66,19 @@
   },
   {
    "id": "mp_end_of_game",
-   "fact": "End of game after the last player's last bonus: per-player audit 46 (one per player) and 32 -> sound 0x039 -> high-score check: deff 31 then initials entry deff 32 per qualifying player (START presses, sound 0x035; after the last letter audit 16, sound 0x036, deff 33, high-score credit award + knocker 0x019) -> match deff 38 (game state 152, music 0x01c) -> attract deff 1, leff 1, then game-over music 0x01d with leff 133",
+   "fact": "End of game after the last player's last bonus: per-player audit 46 (one per player) and 19, audit 32 for a player who qualifies -> high-score check: speech 0x039 (snd_play2 at 0x100ee68, from 0x100ee04) and deff 31 (0x1aef8) in the same tick, then initials entry deff 32 (0x1af54) with sound 0x01f (0x100ee8c) per qualifying player (START presses, sound 0x035; after the last letter credit award 0x1ac8c, audit 16, sound 0x036, deff 33, knocker 0x019) -> match deff 38 (game state 152, music 0x01c) -> attract deff 1, leff 1, then game-over music 0x01d (0x100f35c) then leff 133 for 0x271 ticks (FUN_0100f29c, code). With no qualifying player: no deff 31, deff 38 then deff 1, speech 0x01e, music 0x01d",
    "value": null,
    "address": "0x20a64, 0x1ad4c, 0x1b660, 0x100f29c",
    "tag": "replay",
-   "evidence": "traces/multiplayer_4p.jsonl t 140-171; replay multiplayer_3p: end of the last ball -> deff 25 bonus, then audit 46 x3 and audit 19 x3 (one per player), then deff 38 (match) and attract deff 1 (not replayed: sound 0x039, the high-score check (deff 31 / 32) and initials entry: the scores are too low in this scenario)"
+   "evidence": "traces/multiplayer_4p.jsonl t 140-171; replay multiplayer_4p_end (1 ball each, player 3 poked to 60 M): after the last bonus audit 46 x4 and audit 19 x3 + audit 32 (the poked player), speech 0x39 by snd_play2 (0x100ee68, the same tick, just before) and deff 31 (0x1aef8), sound 0x1f (0x100ee8c) with deff 32 (0x1af54, initials entry), sound 0x35 x4 (0x1034cf0 for the letters, 0x1034ca4 at the last), credit award (credit_add 0x1ac8c), audit 16 (0x1accc), sound 0x36 (0x100eea0), deff 33 (0x1acf4), knocker 0x19 (0x1b4e4), match deff 38 (0x1b800) with music 0x1c (0x102ce0c), attract deff 1 / leff 1 (0x15fc / 0x1610), game-over music 0x1d (0x100f35c). replay multiplayer_2p_end: audit 46 x2, audit 19 x2, no high score (no deff 31), deff 38, deff 1, speech 0x1e then music 0x1d (not replayed: leff 133 with the game-over music: FUN_0100f29c (0x100f29c) starts it right after sound 0x1d when snd_play returns non-zero (task_sleep 0x271, then leff_stop), read from the code; the replay's sound call returns 0, so it is not logged)"
   },
   {
    "id": "mp_replay_in_mp",
-   "fact": "A replay score reached by one player in a multi-player game: credit + knocker 0x019 + deff 28 + leff 17 at that player's bonus end",
+   "fact": "A replay score reached by one player in a multi-player game: credit (adj 13 = CREDIT: 0x22da8) + audit 10 + knocker 0x019 + deff 28 + leff 17 at that player's bonus end",
    "value": null,
    "address": "0x22cac",
    "tag": "replay",
-   "evidence": "traces/multiplayer_4p.jsonl (P3 poked to 60 M); replay replay_score (score poked to 60,000,000 at 0x21109e4 = player 1, the 4-player scenario pokes player 3 at 0x21109ec the same way): at the end of the ball's bonus audit 10 (0x22ec8), the knocker sound 0x19 (0x1b4e4), deff 28 (0x22cac) and leff 17 (0x22cdc) (not replayed: the credit itself (the award type is adj 0xd; credits RAM did not change in this run) and the same award for a player of a multi-player game: the check runs per player in the same code (FUN_00022d2c), only the 1-player case is replayed)"
+   "evidence": "traces/multiplayer_4p.jsonl (P3 poked to 60 M); replay replay_score (1 player, score poked to 60,000,000 at 0x21109e4) and multiplayer_4p_end (player 3 poked at 0x21109ec): at the end of that player's bonus credit_add(1, 1) (0x22da8, adj 13 = CREDIT: the credits RAM goes up by one), audit 10 (0x22ec8), knocker 0x19 (0x1b4e4), deff 28 (0x22cac), leff 17 (0x22cdc); the 4-player game then goes on to player 4 (not replayed: the other award types (adj 13 = 1 ticket, 2 token, 3 extra ball: the switch of 0x22d2c is read from the code, not replayed))"
   },
   {
    "id": "mp_game_over_speech",

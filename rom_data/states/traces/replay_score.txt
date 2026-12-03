@@ -1,5 +1,6 @@
 # One player, score poked to 60,000,000 on ball 1: replay award at the end of the ball
 adj 38 0
+pretrace gi on
 start 1
 wait 1.5
 hit 12
