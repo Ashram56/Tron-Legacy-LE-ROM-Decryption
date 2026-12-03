@@ -180,3 +180,7 @@ Build the harness with
 - **Unresolved values:** 49 rows keep a symbolic font, x or y. These are loop variables, runtime strings measured by text_width, or record fields.
 - **Other languages:** only English text and fonts are resolved. The per-language values are in `notes`.
 - **Task flag 0x2000**, which 0x27b94 sets when flags & 5 == 0, is not decoded.
+
+## deff_runs.csv (2026-12-03, code replay)
+
+One row per deff: ticks (OS ticks of 16.000 ms, start to task end, 2 start-up ticks included), body routine, `ended` (0 = loops or background, still running at the 1500-tick limit), `holds` (deff_hold_frames calls). Made by `tools/os_deff_runs.py` (the ROM in Unicorn with its scheduler, the deff alone, attract state, zero arguments): a `replay` source, not a capture. Deffs that wait on a sound, read the caller's arguments or pick random clips have the harness's value only (see the MPF game's docs/rom_differences.md, "Deff durations"). Replaces `run_seconds` of the captured `timing.json` as the source of effect lengths.
