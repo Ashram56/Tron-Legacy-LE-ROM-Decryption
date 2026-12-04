@@ -63,12 +63,14 @@ class Machine:
     def trace(self, entries):
         """Log a call to each routine address in `entries` ({address: name}) as (tick, name, r0, r1, r2, r3, caller):
         the ROM runs normally (nothing is stubbed); this only reads the registers on entry, like the reference tracer."""
-        from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3, UC_ARM_REG_LR
+        from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3, UC_ARM_REG_LR, UC_ARM_REG_SP
         self.log = getattr(self, "log", [])
 
         def hook(mu, address, size, name):
+            sp = mu.reg_read(UC_ARM_REG_SP)
             self.log.append((self.ticks, name) + tuple(mu.reg_read(r) for r in
-                            (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3)) + (mu.reg_read(UC_ARM_REG_LR),))
+                            (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3)) + (mu.reg_read(UC_ARM_REG_LR),)
+                            + tuple(int.from_bytes(bytes(mu.mem_read(sp + 4 * k, 4)), "little") for k in range(3)))   # the first 3 stack arguments (x, y, colour of the text calls)
         for addr, name in entries.items():
             self.mu.hook_add(UC_HOOK_CODE, hook, begin=addr, end=addr, user_data=name)
         return self.log

@@ -180,3 +180,15 @@ Build the harness with
 - **Unresolved values:** 49 rows keep a symbolic font, x or y. These are loop variables, runtime strings measured by text_width, or record fields.
 - **Other languages:** only English text and fonts are resolved. The per-language values are in `notes`.
 - **Task flag 0x2000**, which 0x27b94 sets when flags & 5 == 0, is not decoded.
+
+## deff_runs.csv (2026-12-03, code replay)
+
+One row per deff: ticks (OS ticks of 16.000 ms, start to task end, 2 start-up ticks included), body routine, `ended` (0 = loops or background, still running at the 1500-tick limit), `holds` (deff_hold_frames calls). Made by `tools/os_deff_runs.py` (the ROM in Unicorn with its scheduler, the deff alone, attract state, zero arguments): a `replay` source, not a capture. Deffs that wait on a sound, read the caller's arguments or pick random clips have the harness's value only (see the MPF game's docs/rom_differences.md, "Deff durations"). Replaces `run_seconds` of the captured `timing.json` as the source of effect lengths.
+
+## deff_calls.csv, deff_text_calls.csv, deff_text_variants.csv (replay, 2026-12-03)
+
+`tools/os_deff_calls.py` runs each deff alone in the booted ROM (Unicorn, ROM scheduler, ticks of 16.000 ms, ticks counted from the deff_start call).
+`deff_calls.csv`: every snd_play, leff_start / leff_stop, tube_show_start / tube_show_stop and deff_start call of the deff and its children (145 deffs).
+`deff_text_calls.csv` (`--text`): the text_draw_msg, text_printf_msg and text_draw_msg_fit calls with r0..r3 (the clip-frame helper call `text_printf_msg 0x4e4` and the page flips are left out). `deff_text_variants.csv` (`--rng K`): for the random-clip deffs 48, 49, 68, 69, 97 and 111, the tick of the first text call, the last sound call and the end, for random_below forced to 0..11. Limits: one run per deff with zero arguments and no game state (attract), so a deff that reads its caller's arguments (e.g. 73) shows the draws of that state only.
+
+`variant_calls.csv` (2026-12-04, `os_deff_calls.py --rng K --only 48,49,68,69,97,108,111`, K = 0..11): every snd_play call of the random-clip deffs for each forced pick (deff,rng,tick,call,r0; ticks from the deff_start call, start-up ticks included). The first sound is fixed; the last one comes at the clip's own length (e.g. deff 49: 0x05b at tick 46, 113 or 138 by pick). `deff_text_calls.csv` and the replay's `--text` output carry three more columns (s0,s1,s2 = the first stack words: x, y, colour of the text calls) since the same date.
