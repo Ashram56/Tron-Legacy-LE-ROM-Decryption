@@ -61,7 +61,7 @@ if __name__ == "__main__":
         del args[i:i + 2]
     first, last = (int(args[1]), int(args[2])) if len(args) >= 3 else (1, 145)
     with open(args[0], "w") as f:
-        f.write("deff,tick,call,r0,caller,r1,r2,r3\n")
+        f.write("deff,tick,call,r0,caller,r1,r2,r3,s0,s1,s2\n")
         for d in (only if only else range(first, last + 1)):
             m, log = machine(text)
             n0 = len(log)
@@ -74,5 +74,5 @@ if __name__ == "__main__":
                     t0 = e[0]
                 if t0 is None or e[1] in ("task_create", "hold"):
                     continue
-                f.write("%d,%d,%s,0x%x,0x%x,0x%x,0x%x,0x%x\n" % (d, e[0] - t0, e[1], e[2], e[6], e[3], e[4], e[5]))
+                f.write("%d,%d,%s,0x%x,0x%x,0x%x,0x%x,0x%x,0x%x,0x%x,0x%x\n" % (d, e[0] - t0, e[1], e[2], e[6], e[3], e[4], e[5], e[7], e[8], e[9]))
             f.flush()
