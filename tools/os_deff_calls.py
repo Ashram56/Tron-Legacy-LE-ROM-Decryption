@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import os_unicorn as O
 import os_deff_runs as R
 
-CALLS = {0x2c8f4: "snd_play", 0x87ac: "leff_start", 0xc404: "leff_stop", 0x0101b824: "tube_show_start", 0x0101baac: "tube_show_stop",
+CALLS = {0x2c8f4: "snd_play", 0x2c924: "snd_play_arg", 0x2c950: "snd_play2", 0x2c984: "snd_play_after", 0x2ca1c: "snd_play_chain", 0x87ac: "leff_start", 0xc404: "leff_stop", 0x0101b824: "tube_show_start", 0x0101baac: "tube_show_stop",
          0x280b0: "deff_start", R.TASK_CREATE: "task_create", R.HOLD_FRAMES: "hold"}
 
 
@@ -49,6 +49,11 @@ if __name__ == "__main__":
         i = args.index("--rng")
         rng = int(args[i + 1])
         del args[i:i + 2]
+    params = []
+    if "--set" in args:                 # --set 0x30=1,0x34=2 : words written into the deff's task at entry (what its caller sets)
+        i = args.index("--set")
+        params = [tuple(int(x, 0) for x in kv.split("=")) for kv in args[i + 1].split(",")]
+        del args[i:i + 2]
     only = None
     if "--only" in args:                # --only 48,49 : just those deffs
         i = args.index("--only")
@@ -60,7 +65,7 @@ if __name__ == "__main__":
         for d in (only if only else range(first, last + 1)):
             m, log = machine(text)
             n0 = len(log)
-            r = R.run_deff(m, log, d, mx, rng=rng)
+            r = R.run_deff(m, log, d, mx, params, rng)
             if not r:
                 continue
             t0 = None
