@@ -19,7 +19,7 @@ CALLS = {0x2c8f4: "snd_play", 0x2c924: "snd_play_arg", 0x2c950: "snd_play2", 0x2
          0x280b0: "deff_start", R.TASK_CREATE: "task_create", R.HOLD_FRAMES: "hold"}
 
 
-TEXT = {0x28ca8: "text_draw_msg", 0x28d5c: "text_printf_msg", 0x28e48: "text_draw_msg_fit", 0x27830: "dmd_show_pages"}
+TEXT = {0x28ca8: "text_draw_msg", 0x28d5c: "text_printf_msg", 0x28e48: "text_draw_msg_fit", 0x27830: "dmd_show_pages", 0x28f74: "text_draw_str", 0x2928c: "text_draw_str_fit"}
 
 
 def machine(text=False):
